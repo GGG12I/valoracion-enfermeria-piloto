@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computadora sin miedo</title>
+<meta name="claude:search" content="Página de venta de un curso en línea para aprender a usar la computadora desde cero, pensada para principiantes y adultos mayores. Muestra el temario en 8 lecciones, el precio, preguntas frecuentes y un botón para inscribirse por WhatsApp. Tiene letra grande, alto contraste, opción de agrandar el texto y de escuchar la página en voz alta. Es una landing page o página de ventas accesible.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#f2f6fb);--sky:light-dark(#4fb3e8,#14476b);
+--soft:light-dark(#eaf6fd,#112338);--acc:#ff7a1a;--accInk:#10223a;--line:light-dark(#c9dbe8,#2a4560);--mut:light-dark(#3b5068,#c4d3e2);--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Atkinson Hyperlegible",Verdana,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Atkinson Hyperlegible",Arial,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:clamp(1.6rem,3.5vw,2.3rem)}h3{font-size:1.2rem}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--accInk);padding:12px 16px;font-weight:700;z-index:9;border-radius:8px}
+.skip:focus{left:16px}
+:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+button,.btn{font:inherit;font-weight:700;min-height:52px;padding:12px 24px;border-radius:12px;border:3px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn{background:var(--acc);color:var(--accInk);font-size:1.1rem}
+.btn:hover{filter:brightness(1.07)}
+.ghost{background:transparent;color:var(--ink);border-color:currentColor}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(5vw,16px)}
+.logo{font-family:Outfit,sans-serif;font-weight:700;font-size:1.25rem;margin-right:auto;text-decoration:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:44px;padding:6px 14px;background:var(--soft);color:var(--ink);border-color:var(--line);font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700}
+nav a{padding:8px 2px}
+.hero{background:var(--sky)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:1.2rem}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-weight:700;padding:0;list-style:none}
+.facts li::before{content:"✓ ";color:var(--ink)}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.tools{width:100%}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;list-style:none;padding:0;margin:24px 0 0}
+.card{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:20px}
+.card .n{font-family:Outfit,sans-serif;font-weight:700;font-size:1rem;color:var(--mut);display:block;margin-bottom:4px}
+.card p{margin:0;color:var(--mut)}
+.who{background:var(--soft)}
+.who ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 28px;padding:0;list-style:none;margin:18px 0 0}
+.who li{padding-left:34px;position:relative;font-size:1.05rem}
+.who li::before{content:"";position:absolute;left:0;top:.35em;width:20px;height:20px;border-radius:50%;background:var(--acc)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;list-style:none;padding:0;margin:24px 0 0;counter-reset:s}
+.steps li{counter-increment:s;border-top:5px solid var(--acc);padding-top:14px}
+.steps li::before{content:"Paso " counter(s);display:block;font-weight:700;font-family:Outfit,sans-serif;font-size:1.1rem}
+.price{background:var(--ink);color:var(--bg)}
+.price .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:760px){.price .in{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(3rem,9vw,5rem);line-height:1;margin:.1em 0}
+.big small{font-size:.35em;font-weight:600}
+.price ul{padding-left:1.2em;margin:0 0 20px}
+.price li{margin-bottom:6px}
+.price .ghost{color:var(--bg)}
+.box{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,32px)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select{font:inherit;font-size:1rem;width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.note{font-size:.85rem;color:var(--mut);margin-top:12px}
+details{border-bottom:2px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:12px 0;min-height:44px}
+details p{margin:0 0 14px}
+footer{background:var(--sky)}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+.say{background:transparent;border:2px solid var(--line);color:inherit;min-height:44px;padding:6px 14px;font-size:.9rem;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.mouse{animation:bob 2.6s ease-in-out infinite}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hc{--bg:#000;--ink:#fff;--sky:#000;--soft:#000;--line:#fff;--mut:#fff;--acc:#ffe600;--accInk:#000;color-scheme:dark}
+.hc .hero,.hc footer{border-bottom:3px solid #fff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header>
+ <div class="in">
+  <a class="logo" href="#inicio">Computadora sin miedo</a>
+  <nav aria-label="Secciones">
+   <a href="#temario">Temario</a><a href="#precio">Precio</a><a href="#preguntas">Preguntas</a>
+  </nav>
+  <div class="tools" role="group" aria-label="Herramientas de lectura">
+   <button id="tMinus" type="button" aria-label="Hacer la letra más pequeña">A−</button>
+   <button id="tPlus" type="button" aria-label="Hacer la letra más grande">A+</button>
+   <button id="tHc" type="button" aria-pressed="false">Alto contraste</button>
+   <button id="tRead" type="button">Escuchar página</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+<section class="band hero" id="inicio" aria-labelledby="h1">
+ <div class="in">
+  <div>
+   <h1 id="h1">Aprende a usar la computadora, paso a paso y sin prisas</h1>
+   <p class="lead">Un curso en línea desde cero para quien nunca ha usado una computadora o siente que se le complica. Lecciones cortas en video, explicadas con palabras sencillas.</p>
+   <div class="cta">
+    <a class="btn" href="#precio">Quiero inscribirme</a>
+    <a class="btn ghost" href="#temario">Ver qué voy a aprender</a>
+   </div>
+   <ul class="facts">
+    <li>8 lecciones</li><li>A tu ritmo</li><li>Acceso para siempre</li><li>Con subtítulos</li>
+   </ul>
+  </div>
+  <svg viewBox="0 0 520 420" role="img" aria-label="Dibujo de una computadora portátil con un ratón al lado y en la pantalla una ventana con el mensaje: ¡Lo lograste!">
+   <ellipse cx="250" cy="392" rx="220" ry="18" fill="#10223a" opacity=".18"/>
+   <rect x="80" y="40" width="340" height="230" rx="18" fill="#1d3557"/>
+   <rect x="96" y="56" width="308" height="198" rx="8" fill="#eaf6fd"/>
+   <rect x="96" y="56" width="308" height="30" rx="8" fill="#4fb3e8"/>
+   <circle cx="116" cy="71" r="6" fill="#ff7a1a"/><circle cx="136" cy="71" r="6" fill="#fff"/><circle cx="156" cy="71" r="6" fill="#fff"/>
+   <rect x="150" y="110" width="200" height="110" rx="14" fill="#fff" stroke="#c9dbe8" stroke-width="3"/>
+   <circle cx="250" cy="148" r="22" fill="#2a9d6a"/>
+   <path d="M239 148l8 8 15-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="250" y="200" text-anchor="middle" font-family="Outfit,Arial,sans-serif" font-weight="700" font-size="22" fill="#10223a">¡Lo lograste!</text>
+   <path d="M40 270h420l30 70c4 10-2 18-14 18H24c-12 0-18-8-14-18z" fill="#c9d6e3"/>
+   <path d="M40 270h420l8 20H32z" fill="#e4edf5"/>
+   <g fill="#9fb3c8">
+    <rect x="80" y="296" width="330" height="10" rx="4"/><rect x="72" y="314" width="346" height="10" rx="4"/>
+   </g>
+   <rect x="196" y="334" width="110" height="14" rx="6" fill="#aebfd1"/>
+   <g class="mouse">
+    <rect x="455" y="250" width="50" height="78" rx="25" fill="#fff" stroke="#1d3557" stroke-width="4"/>
+    <path d="M480 252v30M457 282h46" stroke="#1d3557" stroke-width="4"/>
+    <rect x="457" y="254" width="21" height="28" rx="10" fill="#ff7a1a"/>
+   </g>
+   <path d="M480 250c0-40-20-46-40-46" stroke="#1d3557" stroke-width="4" fill="none"/>
+  </svg>
+ </div>
+</section>
+
+<section class="band who" aria-labelledby="hWho">
+ <div class="in">
+  <h2 id="hWho">Este curso es para ti si…</h2>
+  <ul>
+   <li>Nunca has usado una computadora o te da miedo "descomponer algo".</li>
+   <li>Quieres hablar con tu familia por videollamada.</li>
+   <li>Necesitas hacer trámites, pagos o buscar trabajo en internet.</li>
+   <li>Quieres escribir documentos e imprimirlos tú mismo.</li>
+   <li>Te han explicado rápido y no entendiste: aquí puedes repetir cada lección.</li>
+   <li>Usas lector de pantalla o necesitas letra grande: el material está pensado para ti.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="temario" aria-labelledby="hTem">
+ <div class="in">
+  <h2 id="hTem">Lo que vas a aprender</h2>
+  <p>Cada lección dura entre 10 y 20 minutos e incluye una práctica sencilla y una hoja para imprimir.</p>
+  <ol class="grid" id="lessons"></ol>
+ </div>
+</section>
+
+<section class="band who" aria-labelledby="hHow">
+ <div class="in">
+  <h2 id="hHow">Cómo funciona</h2>
+  <ol class="steps">
+   <li><p>Llenas tus datos abajo y nos escribes por WhatsApp.</p></li>
+   <li><p>Haces tu pago por transferencia, depósito en tienda o tarjeta.</p></li>
+   <li><p>Recibes por WhatsApp y correo tu enlace de acceso a las lecciones.</p></li>
+   <li><p>Aprendes a tu ritmo. Si te atoras, nos mandas un mensaje y te ayudamos.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band price" id="precio" aria-labelledby="hPr">
+ <div class="in">
+  <div>
+   <h2 id="hPr">Un solo pago, acceso para siempre</h2>
+   <p class="big">$499 <small>MXN</small></p>
+   <ul>
+    <li>Las 8 lecciones en video, con subtítulos</li>
+    <li>Hojas de práctica para imprimir, en letra grande</li>
+    <li>Ayuda por WhatsApp durante 30 días</li>
+    <li>Constancia de terminación</li>
+   </ul>
+  </div>
+  <form class="box" id="buy" novalidate>
+   <h3>Inscríbete</h3>
+   <label for="fName">Tu nombre</label>
+   <input id="fName" name="name" autocomplete="name" required>
+   <label for="fFor">¿Para quién es el curso?</label>
+   <select id="fFor" name="for">
+    <option>Para mí</option><option>Para mi mamá o papá</option><option>Para un familiar</option><option>Para un grupo u organización</option>
+   </select>
+   <label for="fPay">¿Cómo prefieres pagar?</label>
+   <select id="fPay" name="pay">
+    <option>Transferencia bancaria</option><option>Depósito en tienda</option><option>Tarjeta</option>
+   </select>
+   <p id="err" role="alert" style="color:#c0392b;font-weight:700;margin:10px 0 0"></p>
+   <button class="btn" type="submit" style="width:100%;margin-top:18px">Continuar por WhatsApp</button>
+   <p class="note">Se abrirá WhatsApp con tu mensaje listo. Si no se abre, escribe al número <span id="phoneTxt"></span>.</p>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="preguntas" aria-labelledby="hFaq">
+ <div class="in">
+  <h2 id="hFaq">Preguntas frecuentes</h2>
+  <div id="faq"></div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="in">
+  <div><strong>Computadora sin miedo</strong><br>Curso en línea para principiantes.</div>
+  <div>Contacto por WhatsApp: <span id="phoneFoot"></span></div>
+ </div>
+</footer>
+
+<script>
+{
+const PHONE = "520000000000"; // Número de WhatsApp con código de país, solo dígitos
+const pretty = "+52 00 0000 0000";
+
+const lessons = [
+ ["Conoce tu computadora","Encender y apagar bien, qué es cada parte y cómo cuidarla."],
+ ["El ratón y el teclado","Hacer clic, doble clic, arrastrar y escribir sin buscar cada letra."],
+ ["El escritorio y las ventanas","Abrir, cerrar, minimizar y encontrar tus programas."],
+ ["Guardar y encontrar archivos","Carpetas, fotos y documentos sin perder nada."],
+ ["Internet paso a paso","Usar el navegador, buscar en Google y reconocer páginas confiables."],
+ ["Tu correo electrónico","Crear tu cuenta, leer, responder y mandar archivos adjuntos."],
+ ["Videollamadas y mensajes","WhatsApp Web, Zoom y Meet para hablar con tu familia."],
+ ["Seguridad y documentos","Evitar fraudes, contraseñas seguras y escribir e imprimir en Word."]
+];
+document.getElementById("lessons").innerHTML = lessons.map((l,i)=>
+ `<li class="card"><span class="n">Lección ${i+1}</span><h3>${l[0]}</h3><p>${l[1]}</p></li>`).join("");
+
+const faq = [
+ ["No sé nada de computadoras, ¿lo voy a entender?","Sí. El curso empieza desde cómo encender el equipo. Puedes pausar y repetir cada video las veces que quieras."],
+ ["¿Necesito una computadora en especial?","Funciona con cualquier computadora con Windows y conexión a internet. Si tienes Mac, la mayoría de las lecciones también te sirven."],
+ ["¿Cuánto tiempo tengo para terminarlo?","El acceso es para siempre. Puedes avanzar una lección por semana o todas en un fin de semana."],
+ ["¿Es accesible si veo o escucho poco?","Los videos tienen subtítulos, las hojas vienen en letra grande y los textos se pueden leer con lector de pantalla."],
+ ["¿Cómo recibo el curso después de pagar?","Te mandamos tu enlace de acceso por WhatsApp y por correo el mismo día de tu pago."],
+ ["¿Puedo comprarlo para otra persona?","Sí. Elige \"Para mi mamá o papá\" o \"Para un familiar\" en el formulario y te ayudamos a darle acceso."]
+];
+document.getElementById("faq").innerHTML = faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("");
+
+document.getElementById("phoneTxt").textContent = pretty;
+document.getElementById("phoneFoot").textContent = pretty;
+
+const form = document.getElementById("buy"), err = document.getElementById("err");
+form.addEventListener("submit", e=>{
+ e.preventDefault();
+ const name = form.name.value.trim();
+ if(!name){err.textContent="Escribe tu nombre para continuar.";form.name.focus();return}
+ err.textContent="";
+ const msg = `Hola, me llamo ${name}. Quiero inscribirme al curso "Computadora sin miedo" ($499 MXN). Es ${form.for.value.toLowerCase()}. Prefiero pagar con: ${form.pay.value.toLowerCase()}.`;
+ const a = document.createElement("a");
+ a.href = "https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg);
+ a.target = "_blank"; a.rel = "noopener";
+ document.body.appendChild(a); a.click(); a.remove();
+});
+
+const root = document.documentElement;
+let size = 18;
+try{ size = +localStorage.getItem("csm-size") || 18; if(localStorage.getItem("csm-hc")==="1") setHc(true) }catch(e){}
+function setSize(s){ size=Math.max(16,Math.min(26,s)); root.style.setProperty("--fs",size+"px"); try{localStorage.setItem("csm-size",size)}catch(e){} }
+function setHc(on){ root.classList.toggle("hc",on); document.getElementById("tHc").setAttribute("aria-pressed",on); try{localStorage.setItem("csm-hc",on?"1":"0")}catch(e){} }
+setSize(size);
+document.getElementById("tPlus").onclick=()=>setSize(size+2);
+document.getElementById("tMinus").onclick=()=>setSize(size-2);
+document.getElementById("tHc").onclick=()=>setHc(!root.classList.contains("hc"));
+
+const rb = document.getElementById("tRead"), syn = window.speechSynthesis;
+if(!syn){ rb.hidden = true } else {
+ rb.onclick=()=>{
+  if(syn.speaking){ syn.cancel(); rb.textContent="Escuchar página"; return }
+  const text = [...document.querySelectorAll("main h1, main h2, main h3, main p, main li")].map(n=>n.textContent.trim()).filter(Boolean).join(". ");
+  const u = new SpeechSynthesisUtterance(text); u.lang="es-MX"; u.rate=.9;
+  u.onend=()=>{rb.textContent="Escuchar página"};
+  syn.speak(u); rb.textContent="Detener lectura";
+ };
+}
+}
+</script>
+</body>
+</html>
