@@ -1,6 +1,8 @@
 import React from 'react';
 import {
   AbsoluteFill,
+  Audio,
+  staticFile,
   Easing,
   interpolate,
   Sequence,
@@ -588,6 +590,11 @@ export const Privacidad: React.FC = () => {
   return (
     <AbsoluteFill style={{backgroundColor: C.bg, fontFamily}}>
       <Fondo />
+      {/* Música de fondo suave: generada con scripts/generar_musica.py */}
+      <Audio
+        src={staticFile('musica.mp3')}
+        volume={(f) => 0.45 * interpolate(f, [0, 45, DURACION - 75, DURACION], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+      />
       {s('intro', Intro)}
       {s('cifrado', Cifrado)}
       {s('bloqueo', Bloqueo)}
