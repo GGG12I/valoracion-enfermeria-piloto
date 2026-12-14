@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#086b78">
+<title>Valoración de enfermería · Piloto</title>
+<meta name="description" content="Herramienta de apoyo para la valoración de enfermería en neonatos, pediatría y adultos: sugiere diagnósticos NANDA-I y cuidados, calcula escalas, lleva el censo del turno y la entrega, imprime la hoja y recoge indicadores de la prueba piloto. Los datos se guardan cifrados solo en el dispositivo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23086b78'/%3E%3Cpath d='M27 14h10v13h13v10H37v13H27V37H14V27h13z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef5f6;--card:#fff;--ink:#12333d;--soft:#4d6b73;--line:#bfd5d9;--acc:#086b78;--on:#fff;--warn:#fff0c9;--bad:#b3261e;--badbg:#fde4e1;--ok:#1d6b3a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1b20;--card:#14282f;--ink:#e3f1f3;--soft:#9dbbc2;--line:#2e4b54;--acc:#6fd0dc;--on:#06242a;--warn:#3d3312;--bad:#ffb4ab;--badbg:#4a1d19;--ok:#8fd9a8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1b20;--card:#14282f;--ink:#e3f1f3;--soft:#9dbbc2;--line:#2e4b54;--acc:#6fd0dc;--on:#06242a;--warn:#3d3312;--bad:#ffb4ab;--badbg:#4a1d19;--ok:#8fd9a8}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:16px 16px 110px}
+h1{font-size:1.6rem;margin:4px 0 8px;line-height:1.15}h2{font-size:1.15rem;margin:26px 0 8px}h3{font-size:.95rem;margin:14px 0 6px;color:var(--soft)}
+.warn{background:var(--warn);padding:10px 12px;border-radius:8px;font-size:.9rem}
+.bad{background:var(--badbg);color:var(--bad);padding:10px 12px;border-radius:8px;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.f{flex:1 1 140px;font-size:.85rem;color:var(--soft);display:block}
+.f.w{flex-basis:100%}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+label.chip{display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 13px;font-size:.93rem;min-height:44px;cursor:pointer}
+label.chip:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:700}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc);flex:none}
+.dx{background:var(--card);border-left:5px solid var(--acc);border-radius:8px;padding:12px;margin-bottom:10px}
+.dx>label{display:flex;gap:10px;font-weight:700;align-items:flex-start}
+.dx p{margin:6px 0;font-size:.9rem;color:var(--soft)}
+.opt{display:flex;gap:10px;padding:7px 0;align-items:flex-start;cursor:pointer}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 18px;min-height:44px;background:var(--acc);color:var(--on);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.sec,.btn.sec{background:transparent;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+button.danger{background:var(--bad);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--acc);color:var(--on);padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.top .in{max-width:720px;margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top b{font-size:1rem}.top small{opacity:.9;display:block;font-size:.8rem}
+.top .sp{flex:1}
+.top button{background:transparent;color:var(--on);box-shadow:inset 0 0 0 1.5px var(--on);padding:8px 12px;min-height:40px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h3{margin:0 0 4px;color:var(--ink);font-size:1.05rem}
+.meta{color:var(--soft);font-size:.88rem;margin:2px 0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.badge{background:var(--badbg);color:var(--bad);border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700}
+.badge.n{background:var(--bg);color:var(--soft)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:720px;margin:auto;display:flex;gap:8px;flex-wrap:wrap}
+.bar button{flex:1 1 auto;margin:0}
+.center{max-width:440px;margin:6vh auto 0}
+.logo{width:56px;height:56px;border-radius:14px;background:var(--acc);display:grid;place-items:center;margin-bottom:10px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin:6px 0}
+.small{font-size:.85rem;color:var(--soft)}
+details.dx summary,details.card summary{cursor:pointer;padding:4px 0;font-size:1rem}
+details pre,#res{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--bg);padding:10px;border-radius:8px;overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.6rem;line-height:1.1}
+.stat span{font-size:.85rem;color:var(--soft)}
+.prev{background:var(--warn);border-radius:8px;padding:10px 12px;margin:8px 0}
+dialog{border:0;border-radius:14px;padding:18px;max-width:min(520px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}
+legend{font-weight:700;font-size:.95rem;padding:0 4px}
+.lik{display:flex;gap:6px;flex-wrap:wrap}
+.lik label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;color:var(--soft);padding:6px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-width:52px}
+.lik label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:20;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;max-width:92vw;text-align:center}
+#hoja{display:none}
+@media print{.top,main,.bar,#toast,dialog{display:none!important}#hoja{display:block;color:#000;padding:8px;font:12px/1.4 system-ui,sans-serif}body{background:#fff}#cuerpo{white-space:pre-wrap;font:11.5px/1.4 system-ui,sans-serif;border:1px solid #000;padding:10px;background:#fff}#hoja h2{margin:0 0 6px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden><div class="in">
+<div><b id="t-uni">Valoración de enfermería</b><small id="t-yo"></small></div><span class="sp"></span>
+<button id="b-censo">Censo</button><button id="b-datos">Piloto y datos</button><button id="b-lock">Bloquear</button>
+</div></header>
+<main>
+
+<!-- 1. Configuración inicial del dispositivo -->
+<section class="view" id="v-setup" hidden><div class="center">
+<div class="logo"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M27 10h10v17h17v10H37v17H27V37H10V27h17z" fill="#fff"/></svg></div>
+<h1>Configurar este dispositivo para la prueba piloto</h1>
+<p>Lo hace una sola vez la persona que coordina el piloto en la unidad. La contraseña protege todos los registros del dispositivo; compártela solo con el personal de enfermería autorizado.</p>
+<form id="f-setup">
+<label class="f w">Hospital o unidad<input id="s-uni" required autocomplete="off" placeholder="Por ejemplo: Hospital General, 3.er piso"></label>
+<label class="f w">Servicio<input id="s-ser" required autocomplete="off" placeholder="Por ejemplo: UCIN, Pediatría, Medicina interna"></label>
+<label class="f w">Contraseña de la unidad (mínimo 8 caracteres)<input id="s-pw" type="password" required minlength="8" autocomplete="new-password"></label>
+<label class="f w">Repite la contraseña<input id="s-pw2" type="password" required minlength="8" autocomplete="new-password"></label>
+<div class="warn" style="margin-top:12px">
+<label class="opt"><input type="checkbox" id="s-ok" required><span>Entiendo que es una herramienta de <b>apoyo</b> en fase piloto: no sustituye el juicio clínico ni el expediente clínico oficial, cada sugerencia debe verificarse, y su uso con pacientes reales requiere la autorización de la jefatura de enfermería de la unidad. Si se olvida la contraseña, los datos no se pueden recuperar.</span></label>
+</div>
+<p class="err" id="s-err" role="alert"></p>
+<button type="submit">Crear y continuar</button>
+</form>
+</div></section>
+
+<!-- 2. Bloqueo -->
+<section class="view" id="v-lock" hidden><div class="center">
+<div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v10a1 1 0 01-1 1H6a1 1 0 01-1-1V11a1 1 0 011-1zm2 0h6V7a3 3 0 00-6 0z" fill="#fff"/></svg></div>
+<h1>Valoración de enfermería</h1>
+<p class="meta" id="l-uni"></p>
+<form id="f-lock">
+<label class="f w">Contraseña de la unidad<input id="l-pw" type="password" required autocomplete="current-password"></label>
+<p class="err" id="l-err" role="alert"></p>
+<button type="submit" id="l-btn">Desbloquear</button>
+</form>
+<p class="small">Los registros están cifrados en este dispositivo y se bloquean solos tras 5 minutos sin uso.</p>
+</div></section>
+
+<!-- 3. ¿Quién valora? -->
+<section class="view" id="v-quien" hidden><div class="center">
+<h1>¿Quién está de turno?</h1>
+<p>Tu nombre y cédula aparecen en las hojas que firmes y en el historial de cada valoración.</p>
+<label class="f w">Turno<select id="q-turno"><option>Matutino</option><option>Vespertino</option><option>Nocturno</option><option>Jornada acumulada</option></select></label>
+<h3>Elige tu nombre</h3>
+<div id="q-lista"></div>
+<details class="card" id="q-nueva"><summary><b>Soy nueva(o) en este dispositivo</b></summary>
+<form id="f-enf">
+<label class="f w">Nombre completo<input id="e-nom" required autocomplete="off"></label>
+<label class="f w">Cédula profesional (opcional)<input id="e-ced" inputmode="numeric" autocomplete="off"></label>
+<button type="submit">Agregar y entrar</button>
+</form></details>
+</div></section>
+
+<!-- 4. Censo del turno -->
+<section class="view" id="v-censo" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><h1>Censo del turno</h1><button id="b-nueva">+ Nueva valoración</button></div>
+<div id="c-borr"></div>
+<label class="f w">Buscar por cama, expediente o iniciales<input id="c-bus" autocomplete="off"></label>
+<div id="c-lista" style="margin-top:12px"></div>
+</section>
+
+<!-- 5. Paciente -->
+<section class="view" id="v-pac" hidden>
+<button class="sec" id="p-volver">← Censo</button>
+<div id="p-cab"></div>
+<div class="acts"><button id="p-val">+ Valoración de este turno</button><button class="sec" id="p-edit">Cambiar cama o datos</button><button class="sec" id="p-alta">Alta del censo</button></div>
+<form id="f-pedit" class="card" hidden style="margin-top:10px">
+<div class="row"><label class="f">Cama<input id="pe-cama"></label><label class="f">Expediente<input id="pe-exp"></label><label class="f">Iniciales<input id="pe-ini" maxlength="5"></label></div>
+<div class="acts"><button type="submit">Guardar cambios</button><button type="button" class="sec" id="pe-x">Cancelar</button></div>
+</form>
+<h2>Historial de valoraciones</h2>
+<div id="p-hist"></div>
+</section>
+
+<!-- 6. Valoración -->
+<section class="view" id="v-val" hidden>
+<h1 id="v-tit">Nueva valoración</h1>
+<p class="warn" id="v-prac" hidden><b>Caso de práctica.</b> Sirve para capacitarse; no se guarda ni cuenta en los indicadores del piloto.</p>
+<div id="v-prev"></div>
+<h2>Paciente</h2>
+<div class="row">
+<label class="f">Cama<input id="cama" autocomplete="off"></label>
+<label class="f">Expediente<input id="exp" autocomplete="off"></label>
+<label class="f">Iniciales (opcional)<input id="ini" maxlength="5" autocomplete="off"></label>
+</div>
+<div class="row">
+<label class="f">Edad<input id="edad" inputmode="decimal" autocomplete="off"></label>
+<label class="f">Unidad<select id="unidad"><option>días</option><option>meses</option><option selected>años</option></select></label>
+<label class="f">Área (se ajusta con la edad)<select id="area"><option>UCIN</option><option>Pediatría</option><option>UCIA</option><option>Hospitalización</option></select></label>
+</div>
+<h2>Signos vitales y somatometría</h2>
+<div class="row" id="datos"></div>
+<p class="bad" id="alerta" role="status" hidden></p>
+<h2>Signos y síntomas</h2>
+<div id="signos"></div>
+<h2>Diagnósticos sugeridos</h2>
+<p class="small">Marca el diagnóstico que confirmas con tu juicio clínico; después elige las intervenciones que vas a realizar.</p>
+<div id="dx" aria-live="polite"></div>
+<details class="card"><summary><b>Catálogo NANDA-I 2024-2026 por dominio y clase</b></summary>
+<p class="small">Elige cualquier diagnóstico, aunque no esté en las sugerencias. Pasa al resumen con su dominio, clase y página del libro.</p>
+<div class="row"><label class="f">Dominio<select id="cdom"></select></label><label class="f">Clase<select id="ccla"></select></label></div>
+<label class="f w" style="margin:8px 0">O busca por nombre en todo el catálogo<input id="cbus" placeholder="Por ejemplo: caídas, dolor, sueño"></label>
+<div id="clis"></div>
+</details>
+<h2>Cuidados sugeridos según los datos</h2>
+<div id="cuid" class="dx" aria-live="polite"></div>
+<h2>Escalas</h2>
+<div id="esc"></div>
+<h2>Protocolos de atención</h2>
+<p class="small">Resumen de apoyo basado en guías oficiales mexicanas. Sigue siempre el protocolo de tu institución y la indicación médica. Lo que marques aquí pasa al resumen de la hoja.</p>
+<details class="dx" id="pq"><summary><b>Paciente quemado</b> (IMSS, Ruta de Atención Clínica de quemaduras, 2026)</summary>
+<h3>Calculadora de líquidos (Parkland, primeras 24 h)</h3>
+<div class="row">
+<label class="f">Peso (kg)<input id="qkg" inputmode="decimal"></label>
+<label class="f">SCQ 2.º y 3.º grado (%)<input id="qscq" inputmode="decimal"></label>
+<label class="f">Horas desde la quemadura<input id="qh" inputmode="decimal" placeholder="0"></label>
+<label class="f">Tipo<select id="qtipo" class="q"><option value="t">Térmica o química</option><option value="e">Eléctrica</option></select></label>
+<label class="f">Paciente<select id="qgr" class="q"><option value="a">Adulto</option><option value="n">Niño</option></select></label>
+</div>
+<details><summary>Suma rápida con la regla de los 9 (adultos, regiones completas)</summary><div class="row" id="nueves"></div><p>Para áreas pequeñas: la palma de la mano con dedos del paciente ≈ 1 %. En niños usa la tabla de Lund-Browder. No cuentes las de 1.er grado.</p></details>
+<div id="qres" aria-live="polite"><p>Captura peso y SCQ para calcular.</p></div>
+<h3>Valoración inicial</h3><div class="chk" data-p="Quemado" data-l="ABCDE con protección de columna cervical|Signos de quemadura de vía aérea buscados (vello facial chamuscado, edema de labios o mucosa oral, esputo carbonáceo, estridor, odinofagia)|Ropa y joyas retiradas; hipotermia prevenida|Historia AMPLE con mecanismo, agente y hora de la quemadura|SCQ y profundidad estimadas"></div>
+<p><b>Intubación de secuencia rápida (decisión médica) si:</b> Glasgow menor de 8, SpO₂ menor de 92 %, más de 30 % de SCQ, quemadura de cara, cuello o tórax circunferencial, esputo carbonáceo, estridor u odinofagia.</p>
+<h3>Reanimación</h3><div class="chk" data-p="Quemado" data-l="Dos accesos venosos de grueso calibre (20 % de SCQ o más)|Ringer lactato iniciado en las primeras 2 h|Sonda vesical (más de 20 % de SCQ, eléctrica o perineal)|Diuresis horaria registrada y en meta"></div>
+<h3>Primeros auxilios y herida</h3><div class="chk" data-p="Quemado" data-l="Térmica: agua a temperatura ambiente 20 min (hasta 3 h después y solo si es menor de 10 % de SCQ), sin hielo|Química: retirar polvo seco y lavar con agua 20 a 30 min o más; ojos con solución salina 20 min o más; personal con equipo de protección|Eléctrica: ECG, CK total y enzimas cardiacas; vigilar síndrome compartimental|Apósito estéril, seco, no adherente y no compresivo; extremidades elevadas; cabecera a 30°|Vacuna antitetánica|Analgesia multimodal según indicación médica|Sin antibiótico profiláctico de rutina (solo infección activa o cultivo positivo)|Quemadura circunferencial profunda valorada para escarotomía"></div>
+<p><b>Referir</b> (adultos): 2.º o 3.º grado de 20 % o más; de 10 % o más en menores de 10 o mayores de 50 años; eléctricas, químicas o por congelación; zonas especiales (ojos, boca, manos, cuello, genitales, pliegues, articulaciones); inhalación, trauma o fragilidad. <b>Niños:</b> 10 % o más al siguiente nivel; a terapia intensiva pediátrica si hay vía aérea afectada, quemadura eléctrica, 20 % o más, trauma, inhalación o hemorragia.</p>
+<p><b>Evitar:</b> hielo, remedios caseros (pasta de dientes, mantequilla, aceite, vinagre), reventar ampollas, jalar la ropa pegada y vendajes apretados.</p>
+</details>
+<details class="dx" id="pv"><summary><b>Violencia sexual</b> (NOM-046-SSA2-2005, con su modificación de 2016)</summary>
+<p><b>Es una urgencia médica:</b> atiende de inmediato, en privado, con trato digno y sin revictimizar. La atención nunca depende de que exista una denuncia.</p>
+<div class="chk" data-p="Violencia sexual" data-l="Atención inmediata como urgencia médica (6.4.1)|Intervención en crisis y oferta de atención psicológica (6.4.2.2)|Consentimiento informado explícito para la exploración, con testigo no familiar (6.3.3)|Evidencia médico-legal preservada y registrada con consentimiento (6.3.3, 6.4.2.5)|Anticoncepción de emergencia ofrecida de inmediato, hasta 120 h después del evento (6.4.2.3)|Profilaxis de VIH según evaluación de riesgo, idealmente en las primeras 72 h y conforme a la guía de VIH vigente (6.4.2.4)|Información y quimioprofilaxis de ITS (6.4.2.4)|Información sobre interrupción del embarazo si resulta embarazo por la violación (6.4.2.7)|Registro detallado en el expediente y en el formato de registro de atención (6.2.1.4, 7.2)|Aviso al Ministerio Público con el formato del apéndice informativo 1 (5.10); en menores de edad, notificación (6.5.5)|Información sobre su derecho a denunciar, servicios de apoyo y seguimiento (6.4.2.6)"></div>
+<p><b>Interrupción del embarazo:</b> se presta a solicitud de la persona, bajo protesta de decir verdad de que el embarazo es producto de una violación, sin requerir denuncia ni autorización. A partir de los 12 años lo puede solicitar la propia persona; si es menor de 12, su madre, padre o tutor. Las instituciones públicas deben contar con médicos y enfermeras no objetores de conciencia o referir de inmediato (6.4.2.7 y 6.4.2.8).</p>
+<p><b>Privacidad:</b> lo que marques aquí se imprime en la hoja, pero <b>no se guarda</b> en este dispositivo. Registra en el expediente oficial.</p>
+</details>
+<h2>Entrega de turno</h2>
+<textarea id="pend" rows="3" aria-label="Pendientes" placeholder="Pendientes para el siguiente turno"></textarea>
+<h2>Resumen para la hoja</h2>
+<textarea id="res" rows="14" readonly aria-label="Resumen"></textarea>
+</section>
+
+<!-- 7. Piloto y datos -->
+<section class="view" id="v-datos" hidden>
+<h1>Prueba piloto y datos</h1>
+<div class="stats" id="d-stats"></div>
+<h2>Indicadores para la coordinación</h2>
+<p>Estos archivos <b>no contienen</b> cama, expediente, iniciales, signos vitales ni nombres: solo el área, los diagnósticos sugeridos y elegidos, el tiempo de captura, el código de la enfermera y las respuestas de la encuesta.</p>
+<div class="acts"><button id="d-csv">Descargar indicadores (CSV)</button><button class="sec" id="d-csvc">Descargar comentarios (CSV)</button></div>
+<h2>Reportar un problema o sugerencia</h2>
+<p class="small">Por ejemplo: una sugerencia clínicamente incorrecta, algo que no funciona o que tarda. No escribas datos que identifiquen a un paciente.</p>
+<form id="f-com">
+<label class="f w">Tipo<select id="cm-tipo"><option>Sugerencia clínica incorrecta o peligrosa</option><option>Falla de la aplicación</option><option>Idea de mejora</option><option>Otro</option></select></label>
+<textarea id="cm-txt" rows="3" required aria-label="Comentario"></textarea>
+<button type="submit">Enviar a la coordinación del piloto</button>
+</form>
+<h2>Casos de práctica para capacitación</h2>
+<p class="small">Ábrelos con el personal antes de empezar el piloto. No se guardan.</p>
+<div class="acts" id="d-demos"><button class="sec" data-demo="0">Neonato prematuro</button><button class="sec" data-demo="1">Niño deshidratado</button><button class="sec" data-demo="2">Adulto con neumonía</button></div>
+<h2>Personal registrado en este dispositivo</h2>
+<div id="d-enf"></div>
+<h2>Respaldo y seguridad</h2>
+<p class="small">El respaldo sale cifrado con la contraseña de la unidad. Sirve para pasar los datos a otro dispositivo o guardarlos al terminar el piloto.</p>
+<div class="acts"><button class="sec" id="d-resp">Descargar respaldo cifrado</button><label class="btn sec" for="d-imp">Restaurar respaldo<input type="file" id="d-imp" accept=".json,application/json" hidden></label></div>
+<details class="card"><summary><b>Cambiar la contraseña de la unidad</b></summary>
+<form id="f-pw"><label class="f w">Contraseña actual<input type="password" id="pw-a" required autocomplete="current-password"></label><label class="f w">Nueva contraseña (mínimo 8)<input type="password" id="pw-n" minlength="8" required autocomplete="new-password"></label><label class="f w">Repite la nueva<input type="password" id="pw-n2" minlength="8" required autocomplete="new-password"></label><p class="err" id="pw-err"></p><button type="submit">Cambiar</button></form></details>
+<details class="card"><summary><b>Borrar todos los datos de este dispositivo</b></summary>
+<p>Se eliminan pacientes, indicadores, comentarios y la configuración. Descarga antes los indicadores y el respaldo. Escribe <b>BORRAR</b> para confirmar.</p>
+<form id="f-del"><input id="del-txt" autocomplete="off" aria-label="Confirmación"><button type="submit" class="danger">Borrar todo</button></form></details>
+<h2>Acerca de esta herramienta</h2>
+<details class="card"><summary>Cómo funciona</summary><p>Según la edad elige el área: neonatos hasta 28 días, pediatría hasta 17 años y adultos después. Compara los datos capturados con reglas por área, sugiere diagnósticos de enfermería con los datos que los apoyan y propone cuidados para que el profesional los valide. Cada valoración guardada queda en el historial del paciente con fecha, turno y autor; la anterior nunca se sobrescribe.</p></details>
+<details class="card"><summary>Fuentes</summary><p>Neonatos: Programa de Reanimación Neonatal, 9.ª edición. Rangos pediátricos y presión arterial sistólica mínima: guías PALS 2020. Glucosa capilar: umbral operativo de 47 mg/dL en neonatos y de 70 mg/dL (baja) y 180 mg/dL (alta) en niños y adultos hospitalizados (ADA, Standards of Care); ajústalo al protocolo de tu unidad. Quemados: IMSS, Ruta de Atención Clínica de la persona con lesiones por quemaduras (2026). Violencia sexual: NOM-046-SSA2-2005 y su modificación de 2016. Diagnósticos, resultados e intervenciones: redacción propia con referencia a NANDA-I 2024-2026, NOC y NIC, pendiente de cotejo completo.</p></details>
+<details class="card"><summary>Privacidad y límites</summary><p>Herramienta de apoyo a la decisión en fase piloto; no sustituye el juicio clínico ni el expediente clínico (NOM-004-SSA3-2012). No envía datos a internet: todo se guarda cifrado (AES-256) solo en este dispositivo y navegador. Si se borra el historial del navegador o se pierde la contraseña, los datos se pierden; descarga respaldos. La seguridad depende de que la contraseña sea fuerte y no se comparta fuera del personal autorizado. Las reglas aún no han sido validadas formalmente en pacientes: el piloto sirve justamente para eso, por lo que cualquier sugerencia dudosa debe reportarse.</p></details>
+<p class="small" id="d-ver"></p>
+</section>
+</main>
+
+<div class="bar" id="v-bar" hidden><div class="in">
+<button id="guardar">Guardar valoración</button><button class="sec" id="imprimir">Imprimir hoja</button><button class="sec" id="copiar">Copiar resumen</button><button class="sec" id="cancelar">Salir</button>
+</div></div>
+
+<section id="hoja"><h2 id="h-tit">Hoja de valoración de enfermería</h2><pre id="cuerpo"></pre>
+<p>Elaboró: <span id="h-enf"></span> · Cédula profesional: <span id="h-ced"></span></p><p>Firma: ______________________________</p>
+<p style="font-size:10px">Generado con una herramienta de apoyo en prueba piloto. La valoración y el plan de cuidados son responsabilidad del profesional que firma.</p></section>
+
+<dialog id="dlg-enc"><form method="dialog" id="f-enc">
+<h2 style="margin-top:0">Valoración guardada</h2>
+<p class="small">Encuesta del piloto (30 segundos). Tus respuestas mejoran la herramienta.</p>
+<fieldset><legend>¿Qué tan útiles fueron los diagnósticos sugeridos?</legend><div class="lik" data-n="udx"></div></fieldset>
+<fieldset><legend>¿Qué tan útiles fueron los cuidados sugeridos?</legend><div class="lik" data-n="ucu"></div></fieldset>
+<fieldset><legend>Comparado con tu forma habitual de registrar, tardaste…</legend><div class="lik"><label><input type="radio" name="tie" value="menos">Menos</label><label><input type="radio" name="tie" value="igual">Igual</label><label><input type="radio" name="tie" value="más">Más</label></div></fieldset>
+<label class="opt"><input type="checkbox" id="en-mal"><span>Alguna sugerencia me pareció incorrecta o peligrosa</span></label>
+<label class="f w">Comentario (sin datos del paciente)<textarea id="en-txt" rows="2"></textarea></label>
+<div class="acts"><button value="ok">Enviar</button><button value="omit" class="sec" formnovalidate>Omitir</button></div>
+</form></dialog>
+
+<dialog id="dlg-conf"><form method="dialog"><p id="cf-txt"></p><div class="acts"><button value="si" id="cf-si">Sí</button><button value="no" class="sec">Cancelar</button></div></form></dialog>
+
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const grupos={
+Respiración:["Quejido","Tiraje","Aleteo nasal","Apnea","Respiración rápida","SpO₂ baja","Cianosis"],
+Temperatura:["Temperatura baja","Temperatura alta","Temperatura inestable","Extremidades frías"],
+Alimentación:["Succión débil","Residuo gástrico","Distensión abdominal","Vómito","Pérdida de peso"],
+"Piel y estado general":["Ictericia","Piel lesionada","Mucosas secas","Diuresis escasa","Letargo","Catéter o tubo invasivo","Prematurez"],
+"Circulación, neurológico y metabólico":["Hipotensión","Taquicardia","Mala perfusión","Hipotonía","Irritabilidad","Convulsiones","Glucosa baja","Glucosa alta","Palidez","Petequias o hematomas","Requirió reanimación","En CPAP o ventilador","Con CVU o PICC","Se atraganta al comer","Desatura al comer","Pulsos débiles o llenado lento","Piel moteada"]};
+const dx=[
+["Temperatura neonatal disminuida",["Temperatura baja","Extremidades frías","Glucosa baja","Mala perfusión","Letargo","Palidez"],"Temperatura axilar de 36.5 a 37.5 °C",["Aportar calor de forma gradual y controlada","Mantener piel seca y evitar corrientes","Repetir temperatura y valorar glucemia"]],
+["Temperatura neonatal elevada",["Temperatura alta","Taquicardia","Respiración rápida","Irritabilidad","Mucosas secas"],"Temperatura de regreso al rango",["Revisar incubadora o cuna radiante","Retirar exceso de abrigo","Valorar infección y avisar"]],
+["Succión y deglución mal coordinadas",["Se atraganta al comer","Desatura al comer","Succión débil","Cianosis","Hipotonía","Prematurez"],"Alimentación segura y coordinada",["Suspender la toma si desatura o se atraganta","Colocar en posición adecuada y dar pausas","Comentar valoración de la deglución"]],
+["Riesgo de glucemia inestable",["Glucosa baja","Glucosa alta","Requirió reanimación","Prematurez","Succión débil","Irritabilidad","Letargo"],"Glucemia en rango y estable",["Controlar glucemia a intervalos regulares","Avisar al médico valores bajos","Vigilar alimentación y líquidos indicados"]],
+["Alteración del intercambio de gases",["SpO₂ baja","Cianosis","Aleteo nasal","Quejido"],"Oxigenación estable",["Vigilar SpO₂ y coloración","Ajustar oxígeno según indicación médica","Cuidar posición y vía aérea"]],
+["Patrón respiratorio ineficaz",["Apnea","Respiración rápida","Tiraje","Aleteo nasal","Quejido","Prematurez"],"Respiración regular y sin esfuerzo",["Monitorizar FR y apneas","Posicionar para favorecer la ventilación","Valorar esfuerzo respiratorio"]],
+["Termorregulación ineficaz",["Temperatura baja","Temperatura alta","Temperatura inestable","Extremidades frías","Prematurez"],"Temperatura en rango",["Vigilar temperatura","Ajustar incubadora o cuna radiante","Reducir pérdidas de calor"]],
+["Dificultad para alimentarse",["Succión débil","Residuo gástrico","Distensión abdominal","Vómito","Pérdida de peso"],"Tolerancia y ganancia de peso",["Medir residuo y perímetro abdominal","Registrar ingesta y tolerancia","Pesar a diario"]],
+["Riesgo de infección",["Catéter o tubo invasivo","Prematurez","Piel lesionada","Temperatura inestable","Temperatura baja","Temperatura alta","Respiración rápida","Taquicardia","Hipotensión","Letargo"],"Sin datos de infección",["Higiene de manos y técnica aséptica","Revisar sitios de inserción","Avisar cambios de estado general"]],
+["Hiperbilirrubinemia neonatal",["Ictericia","Letargo","Succión débil","Pérdida de peso"],"Bilirrubina en descenso",["Vigilar coloración y laboratorios","Cuidados de fototerapia si está indicada","Proteger ojos e hidratar"]],
+["Deterioro de la integridad de la piel",["Piel lesionada","Prematurez","Catéter o tubo invasivo"],"Piel íntegra",["Revisar la piel en cada turno","Cambiar de posición y sensores","Usar adhesivos con cuidado"]],
+["Déficit de volumen de líquidos",["Mucosas secas","Diuresis escasa","Pérdida de peso","Vómito"],"Balance hídrico adecuado",["Balance estricto de líquidos","Pesar pañales","Vigilar peso y mucosas"]]];
+const ref={"Alteración del intercambio de gases":"Páginas del PDF: NANDA 356, NOC 396, NIC 380","Patrón respiratorio ineficaz":"Páginas del PDF: NANDA 396, NOC 398, NIC 380","Termorregulación ineficaz":"Páginas del PDF: NANDA 645, NOC 575, NIC 425","Temperatura neonatal disminuida":"Páginas del PDF: NANDA 648, NOC 575, NIC 425","Temperatura neonatal elevada":"Páginas del PDF: NANDA 658, NOC 575, NIC 425","Succión y deglución mal coordinadas":"Páginas del PDF: NANDA 702, NOC 368, NIC 114","Riesgo de infección":"Páginas del PDF: NANDA 563, NOC 556, NIC 418","Hiperbilirrubinemia neonatal":"Páginas del PDF: NANDA 323 (riesgo), NIC 268","Riesgo de glucemia inestable":"Páginas del PDF: NOC 454, NIC 313","Deterioro de la integridad de la piel":"Páginas del PDF: NANDA 591, NIC 470","Déficit de volumen de líquidos":"Páginas del PDF: NANDA 329, NOC 356, NIC 333"};
+const D2="2 Nutrición",D4="4 Actividad/reposo",D11="11 Seguridad/protección";
+const N={
+"Temperatura neonatal disminuida":{n:"Disminución de la temperatura corporal neonatal",d:D11,c:"6 Termorregulación",k:"00474"},
+"Temperatura neonatal elevada":{n:"Hipertermia",d:D11,c:"6 Termorregulación",k:"00007"},
+"Temperatura corporal elevada":{n:"Hipertermia",d:D11,c:"6 Termorregulación",k:"00007"},
+"Termorregulación ineficaz":{n:"Termorregulación ineficaz",d:D11,c:"6 Termorregulación",k:"00008"},
+"Succión y deglución mal coordinadas":{n:"Respuesta ineficaz de succión-deglución del lactante",d:"13 Crecimiento/desarrollo",c:"2 Desarrollo",k:"00295"},
+"Alteración del intercambio de gases":{n:"Deterioro del intercambio de gases",d:"3 Eliminación e intercambio",c:"4 Función respiratoria",k:"00030"},
+"Patrón respiratorio ineficaz":{n:"Patrón respiratorio ineficaz",d:D4,c:"4 Respuestas cardiovasculares/pulmonares",k:"00032"},
+"Dificultad para alimentarse":{n:"Dinámica de alimentación del lactante ineficaz",d:D2,c:"1 Ingestión",k:"00271"},
+"Riesgo de infección":{n:"Riesgo de infección",d:D11,c:"1 Infección",k:"00004"},
+"Hiperbilirrubinemia neonatal":{n:"Hiperbilirrubinemia neonatal",d:D2,c:"4 Metabolismo",k:"00194"},
+"Deterioro de la integridad de la piel":{n:"Deterioro de la integridad cutánea",d:D11,c:"2 Lesión física",k:"00046"},
+"Déficit de volumen de líquidos":{n:"Volumen de líquidos inadecuado",d:D2,c:"5 Hidratación",k:"00421"},
+"Limpieza deficiente de la vía aérea":{n:"Limpieza ineficaz de las vías aéreas",d:D11,c:"2 Lesión física",k:"00031"},
+"Perfusión o gasto cardiaco comprometido":{n:"Riesgo de disminución del gasto cardiaco",d:D4,c:"4 Respuestas cardiovasculares/pulmonares",k:"00240"},
+"Dolor agudo":{n:"Dolor agudo",d:"12 Confort",c:"1 Confort físico",k:"00132"},
+"Riesgo de caídas":{n:"Riesgo de caídas del adulto",d:D11,c:"2 Lesión física",k:"00303"},
+"Riesgo de shock":{n:"Riesgo de shock",d:D11,c:"2 Lesión física",k:"00205"},
+"Riesgo de disminución de la temperatura corporal":{n:"Riesgo de disminución de la temperatura corporal",d:D11,c:"6 Termorregulación",k:"00473"}};
+const CAT=[
+["1 Promoción de la salud",[["1 Toma de conciencia de la salud","Disminución de la implicación en actividades recreativas~219|Riesgo de disminución de la implicación en actividades recreativas~220|Conductas sedentarias excesivas~221|Riesgo de conductas sedentarias excesivas~223|Desequilibrio del campo energético~224"],["2 Gestión de la salud","Autogestión de la salud ineficaz~226|Riesgo de autogestión de la salud ineficaz~228|Disposición para mejorar la autogestión de la salud~230|Gestión de la salud familiar ineficaz~231|Riesgo de gestión de la salud familiar ineficaz~233|Gestión de la salud de la comunidad ineficaz~235|Riesgo de gestión de la salud de la comunidad ineficaz~236|Riesgo de autogestión del patrón de glucemia ineficaz~237|Autogestión de la sequedad ocular ineficaz~239|Autogestión de la sequedad bucal ineficaz~242|Riesgo de autogestión de la sequedad bucal ineficaz~245|Autogestión de la fatiga ineficaz~247|Autogestión del edema linfático ineficaz~249|Riesgo de autogestión del edema linfático ineficaz~251|Autogestión de las náuseas ineficaz~253|Autogestión del dolor ineficaz~256|Disposición para mejorar la autogestión del peso~258|Autogestión del sobrepeso ineficaz~259|Riesgo de autogestión del sobrepeso ineficaz~262|Autogestión del bajo peso ineficaz~264|Riesgo de autogestión del bajo peso ineficaz~267|Conductas de mantenimiento de la salud ineficaces~269|Riesgo de conductas de mantenimiento de la salud ineficaces~271|Conductas de mantenimiento del hogar ineficaces~273|Riesgo de conductas de mantenimiento del hogar ineficaces~275|Disposición para mejorar las conductas de mantenimiento del hogar~276|Disposición para mejorar el compromiso con el ejercicio~277|Alfabetización en salud inadecuada~278|Riesgo de alfabetización en salud inadecuada~280|Disposición para mejorar la alfabetización en salud~281|Disposición para mejorar el envejecimiento saludable~282|Síndrome de fragilidad del anciano~283|Riesgo de síndrome de fragilidad del anciano~285"]]],
+["2 Nutrición",[["1 Ingestión","Ingesta nutricional inadecuada~289|Riesgo de ingesta nutricional inadecuada~291|Disposición para mejorar la ingesta de nutrientes~293|Ingesta nutricional inadecuada de energía proteica~294|Riesgo de ingesta nutricional inadecuada de energía proteica~296|Amamantamiento ineficaz~298|Riesgo de amamantamiento ineficaz~300|Amamantamiento exclusivo alterado~302|Riesgo de amamantamiento exclusivo alterado~304|Disposición para mejorar el amamantamiento~306|Producción de leche humana inadecuada~307|Riesgo de producción de leche humana inadecuada~310|Dinámica de alimentación del lactante ineficaz~312|Dinámica de comidas del niño/a ineficaz~314|Dinámica de comidas del adolescente ineficaz~316|Deterioro de la deglución~318"],["2 Digestión",""],["3 Absorción",""],["4 Metabolismo","Hiperbilirrubinemia neonatal~320|Riesgo de hiperbilirrubinemia neonatal~322"],["5 Hidratación","Riesgo de deterioro del equilibrio hidroelectrolítico~323|Riesgo de deterioro del equilibrio del volumen de líquidos~324|Volumen de líquidos excesivo~325|Riesgo de volumen de líquidos excesivo~327|Volumen de líquidos inadecuado~328|Riesgo de volumen de líquidos inadecuado~330"]]],
+["3 Eliminación e intercambio",[["1 Función urinaria","Deterioro de la eliminación urinaria~333|Riesgo de retención urinaria~334|Incontinencia urinaria asociada a discapacidad~335|Incontinencia urinaria mixta~337|Incontinencia urinaria de esfuerzo~338|Incontinencia urinaria de urgencia~339|Riesgo de incontinencia urinaria de urgencia~341"],["2 Función gastrointestinal","Deterioro de la motilidad gastrointestinal~342|Riesgo de deterioro de la motilidad gastrointestinal~343|Deterioro de la eliminación intestinal~344|Riesgo de deterioro de la eliminación intestinal~346|Estreñimiento funcional crónico~348|Riesgo de estreñimiento funcional crónico~350|Deterioro de la continencia fecal~352|Riesgo de deterioro de la continencia fecal~354"],["3 Función tegumentaria",""],["4 Función respiratoria","Deterioro del intercambio de gases~355"]]],
+["4 Actividad/reposo",[["1 Sueño/reposo","Patrón de sueño ineficaz~359|Riesgo de patrón de sueño ineficaz~361|Disposición para mejorar el patrón de sueño~363|Conductas ineficaces de higiene del sueño~364|Riesgo de conductas ineficaces de higiene del sueño~366"],["2 Actividad/ejercicio","Deterioro de la movilidad física~367|Riesgo de deterioro de la movilidad física~369|Deterioro de la movilidad en la cama~370|Deterioro de la movilidad en silla de ruedas~371|Deterioro de la capacidad para sentarse~373|Deterioro de la capacidad de bipedestación~374|Deterioro de la capacidad de transferencia~376|Deterioro de la capacidad para caminar~377"],["3 Equilibrio de la energía","Disminución de la tolerancia a la actividad~378|Riesgo de disminución de la tolerancia a la actividad~379|Carga de fatiga excesiva~380|Deterioro en la recuperación quirúrgica~382|Riesgo de deterioro de la recuperación quirúrgica~384"],["4 Respuestas cardiovasculares/pulmonares","Riesgo de deterioro de la función cardiovascular~386|Riesgo de desequilibrio de la tensión arterial~388|Riesgo de disminución del gasto cardiaco~389|Riesgo de perfusión tisular cerebral ineficaz~391|Perfusión tisular periférica ineficaz~392|Riesgo de perfusión tisular periférica ineficaz~394|Patrón respiratorio ineficaz~395|Deterioro de la ventilación espontánea~397|Deterioro de la respuesta al destete ventilatorio infantil~398|Deterioro de la respuesta al destete ventilatorio del adulto~400"],["5 Autocuidado","Síndrome de disminución de la capacidad de autocuidado~402|Riesgo de síndrome de disminución de la capacidad de autocuidado~403|Disposición para mejorar la capacidad de autocuidado~404|Disminución de la capacidad para bañarse~405|Disminución de la capacidad para vestirse~407|Disminución de la capacidad de alimentación~409|Disminución de la capacidad de aseo~410|Disminución de la capacidad para ir al inodoro~412|Conductas de higiene oral ineficaces~413|Riesgo de conductas de higiene oral ineficaces~414"]]],
+["5 Percepción/cognición",[["1 Atención",""],["2 Orientación",""],["3 Sensación/percepción",""],["4 Cognición","Confusión aguda~417|Riesgo de confusión aguda~419|Confusión crónica~420|Control de impulsos ineficaz~422|Procesos de pensamiento alterados~423|Conocimientos de salud inadecuados~425|Disposición para mejorar los conocimientos de salud~427|Deterioro de la memoria~428|Deterioro en la toma de decisiones~430|Disposición para mejorar la toma de decisiones~432|Deterioro de la toma de decisiones independiente~433|Riesgo de deterioro de la toma de decisiones independiente~435|Disposición para mejorar la toma de decisiones independiente~436"],["5 Comunicación","Deterioro de la comunicación verbal~437|Riesgo de deterioro de la comunicación verbal~439|Disposición para mejorar la comunicación verbal~440"]]],
+["6 Autopercepción",[["1 Autoconcepto","Disposición para mejorar el autoconcepto~443|Identidad personal alterada~444|Síndrome de identidad familiar alterada~445|Riesgo de síndrome de identidad familiar alterada~447|Riesgo de deterioro de la dignidad humana~448|Disposición para reforzar la identidad social transgénero~449"],["2 Autoestima","Autoestima crónica inadecuada~450|Riesgo de autoestima crónica inadecuada~452|Autoestima situacional inadecuada~454|Riesgo de autoestima situacional inadecuada~456|Autoeficacia de salud inadecuada~458"],["3 Imagen corporal","Imagen corporal alterada~460"]]],
+["7 Rol/relaciones",[["1 Roles de cuidador/a","Deterioro de las conductas de crianza~465|Riesgo de deterioro de la conducta de crianza~468|Disposición para mejorar la conducta de crianza~470|Conflicto excesivo del rol parental~471"],["2 Relaciones familiares","Patrones de interacción familiar alterados~473|Riesgo de patrones de interacción familiar alterados~475|Deterioro de los procesos familiares~476|Disposición para mejorar los procesos familiares~479|Riesgo de conductas de apego alteradas~480"],["3 Desempeño del rol","Desempeño del rol ineficaz~482|Relación íntima de pareja ineficaz~484|Riesgo de relación íntima de pareja ineficaz~486|Disposición para mejorar la relación íntima de pareja~487|Deterioro de la interacción social~488|Proceso de maternidad ineficaz~490|Riesgo de proceso de maternidad ineficaz~492|Disposición para mejorar el proceso de maternidad~493"]]],
+["8 Sexualidad",[["1 Identidad sexual",""],["2 Función sexual","Deterioro de la función sexual~496"],["3 Reproducción","Riesgo de deterioro de la díada materno-fetal~498"]]],
+["9 Afrontamiento/tolerancia al estrés",[["1 Respuestas postraumáticas","Síndrome postraumático~503|Riesgo de síndrome postraumático~505|Riesgo de transición migratoria alterada~507"],["2 Respuestas de afrontamiento","Afrontamiento desadaptativo~508|Disposición para mejorar el afrontamiento~510|Afrontamiento familiar desadaptativo~511|Disposición para mejorar el afrontamiento familiar~512|Afrontamiento de la comunidad desadaptativo~513|Disposición para mejorar el afrontamiento de la comunidad~514|Excesiva carga de cuidados~515|Riesgo de excesiva carga de cuidados~517|Duelo desadaptativo~519|Riesgo de duelo desadaptativo~521|Disposición para mejorar el duelo~522|Deterioro de la resiliencia~523|Riesgo de deterioro de la resiliencia~525|Disposición para mejorar la resiliencia~526|Disposición para mejorar la esperanza~527|Autocompasión inadecuada~528|Ansiedad excesiva~530|Ansiedad excesiva ante la muerte~532|Temor excesivo~534"],["3 Respuestas neuroconductuales","Riesgo de disreflexia autónoma~536|Regulación ineficaz de las emociones~538|Deterioro de la regulación del estado de ánimo~539|Síndrome de abstinencia agudo~541|Riesgo de síndrome de abstinencia agudo~542"]]],
+["10 Principios vitales",[["1 Valores",""],["2 Creencias",""],["3 Congruencia entre valores/creencias/acciones","Sufrimiento moral~545|Deterioro del bienestar espiritual~546|Riesgo de deterioro del bienestar espiritual~548|Disposición para mejorar el bienestar espiritual~550|Deterioro de la religiosidad~552|Riesgo de deterioro de la religiosidad~554|Disposición para mejorar la religiosidad~555"]]],
+["11 Seguridad/protección",[["1 Infección","Deterioro de la respuesta inmunitaria~560|Riesgo de infección~562|Riesgo de infección de la herida quirúrgica~564"],["2 Lesión física","Riesgo de lesión física~565|Riesgo de quemaduras~566|Riesgo de lesiones por frío~567|Riesgo de lesión corneal~568|Riesgo de sequedad ocular~569|Riesgo de lesión postural perioperatoria~571|Lesión por presión neonatal~572|Riesgo de lesión por presión neonatal~574|Lesión por presión en el niño/a~576|Riesgo de lesión por presión en el niño/a~579|Lesión por presión en el adulto~581|Riesgo de lesión por presión en el adulto~583|Riesgo de lesión del tracto urinario~585|Deterioro de la integridad tisular~586|Riesgo de deterioro de la integridad tisular~588|Deterioro de la integridad cutánea~590|Riesgo de deterioro de la integridad cutánea~592|Deterioro de la integridad del complejo pezón-areolar~594|Riesgo de deterioro de la integridad del complejo pezón-areolar~596|Deterioro de la integridad de la membrana mucosa oral~598|Riesgo de deterioro de la integridad de la membrana mucosa oral~600|Riesgo de caídas del niño/a~602|Riesgo de caídas del adulto~605|Riesgo de aspiración~607|Limpieza ineficaz de las vías aéreas~608|Riesgo de asfixia accidental~610|Riesgo de sangrado excesivo~612|Riesgo de shock~613|Riesgo de trombosis~615|Riesgo de deterioro de la función neurovascular periférica~616|Riesgo de muerte súbita del lactante~617|Riesgo de intento de fuga~618"],["3 Violencia","Riesgo de violencia dirigida a otros~620|Riesgo de mutilación genital femenina~621|Riesgo de conducta autolesiva suicida~622|Conducta autolesiva no suicida~625|Riesgo de conducta autolesiva no suicida~628"],["4 Peligros del entorno","Contaminación~631|Riesgo de contaminación~634|Riesgo de intoxicación accidental~636|Riesgo de enfermedad profesional~638|Riesgo de lesiones físicas profesionales~640"],["5 Procesos defensivos","Riesgo de reacción alérgica~642|Riesgo de reacción alérgica al látex~643"],["6 Termorregulación","Termorregulación ineficaz~644|Riesgo de termorregulación ineficaz~646|Disminución de la temperatura corporal neonatal~647|Riesgo de disminución de la temperatura corporal neonatal~649|Disminución de la temperatura corporal~651|Riesgo de disminución de la temperatura corporal~653|Riesgo de disminución de la temperatura corporal perioperatoria~655|Hipertermia~657|Riesgo de hipertermia~659"]]],
+["12 Confort",[["1 Confort físico","Deterioro del confort físico~663|Disposición para mejorar el confort físico~665|Síndrome de deterioro del confort al final de la vida~666|Dolor agudo~667|Síndrome de dolor crónico~668|Dolor crónico~669|Dolor de parto~671"],["2 Confort del entorno",""],["3 Confort social","Disposición para mejorar el confort social~673|Conexión social inadecuada~674|Red de apoyo social inadecuada~676|Soledad excesiva~678|Riesgo de soledad excesiva~679"],["4 Confort psicológico","Deterioro del confort psicológico~680|Disposición para mejorar el confort psicológico~682"]]],
+["13 Crecimiento/desarrollo",[["1 Crecimiento","Retraso en el crecimiento infantil~684|Riesgo de retraso en el crecimiento infantil~686"],["2 Desarrollo","Retraso en el desarrollo del niño/a~688|Riesgo de retraso en el desarrollo del niño/a~690|Retraso del desarrollo motor del lactante~692|Riesgo de retraso del desarrollo motor del lactante~694|Deterioro de la organización del neurodesarrollo infantil~696|Riesgo de deterioro de la organización del neurodesarrollo infantil~698|Disposición para mejorar la organización del neurodesarrollo infantil~700|Respuesta ineficaz de succión-deglución del lactante~701"]]]];
+const adulto={
+Respiración:["Disnea","Respiración rápida","SpO₂ baja","Cianosis","Secreciones abundantes","Tos ineficaz","Uso de músculos accesorios"],
+"Circulación":["Hipotensión","Taquicardia","Mala perfusión","Edema","Diuresis escasa","Mucosas secas"],
+"Neurológico y confort":["Dolor","Confusión","Ansiedad","Convulsiones","Debilidad o marcha inestable","Inmovilidad"],
+"Piel, infección y dispositivos":["Quemadura","Fiebre","Lesión por presión o enrojecimiento","Herida","Catéter o sonda","Glucosa alta","Glucosa baja"]};
+const dxA=[
+["Alteración del intercambio de gases",["SpO₂ baja","Cianosis","Disnea","Confusión","Taquicardia"],"Oxigenación estable",["Vigilar SpO₂ y estado mental","Administrar oxígeno según indicación","Posición que favorezca respirar"],["SpO₂ baja","Cianosis"]],
+["Patrón respiratorio ineficaz",["Disnea","Respiración rápida","Uso de músculos accesorios","Dolor","Ansiedad"],"Respiración sin esfuerzo",["Valorar frecuencia y esfuerzo","Elevar cabecera","Guiar la respiración"],["Disnea","Respiración rápida","Uso de músculos accesorios"]],
+["Limpieza deficiente de la vía aérea",["Secreciones abundantes","Tos ineficaz","Disnea","SpO₂ baja"],"Vía aérea permeable",["Fisioterapia y tos asistida","Aspirar solo si se necesita","Vigilar secreciones"],["Secreciones abundantes","Tos ineficaz"]],
+["Perfusión o gasto cardiaco comprometido",["Hipotensión","Taquicardia","Mala perfusión","Diuresis escasa","Edema"],"Hemodinamia estable",["Monitorizar signos vitales","Balance de líquidos","Avisar cambios"],["Hipotensión","Mala perfusión","Edema"]],
+["Déficit de volumen de líquidos",["Mucosas secas","Diuresis escasa","Hipotensión","Taquicardia"],"Balance hídrico adecuado",["Balance estricto","Líquidos según indicación","Vigilar peso y mucosas"],["Mucosas secas","Diuresis escasa"]],
+["Riesgo de infección",["Catéter o sonda","Herida","Quemadura","Fiebre","Glucosa alta"],"Sin datos de infección",["Higiene de manos y técnica aséptica","Revisar sitios de inserción y herida","Retirar dispositivos innecesarios según indicación"]],
+["Deterioro de la integridad de la piel",["Quemadura","Lesión por presión o enrojecimiento","Inmovilidad","Edema","Herida"],"Piel íntegra o en curación",["Cuidado de la herida o quemadura según protocolo","Cambios de posición","Vigilar humedad y apoyos"],["Quemadura","Lesión por presión o enrojecimiento","Herida"],["Quemadura","Lesión por presión o enrojecimiento"]],
+["Dolor agudo",["Dolor","Ansiedad","Taquicardia","Herida","Quemadura"],"Dolor controlado",["Valorar con escala","Analgesia según indicación","Reevaluar"],["Dolor"]],
+["Riesgo de caídas",["Confusión","Debilidad o marcha inestable","Hipotensión","Convulsiones"],"Sin caídas",["Cama baja y timbre al alcance","Acompañar al levantarse","Revisar el entorno"],["Confusión","Debilidad o marcha inestable"]],
+["Riesgo de shock",["Quemadura","Taquicardia","Hipotensión","Mala perfusión","Diuresis escasa"],"Perfusión y volumen circulante adecuados",["Reanimación hídrica según indicación médica","Diuresis horaria en meta","Vigilar FC, presión arterial, llenado capilar y estado de alerta"],["Quemadura","Hipotensión","Mala perfusión"]],
+["Riesgo de disminución de la temperatura corporal",["Temperatura baja","Quemadura","Inmovilidad"],"Normotermia",["Cubrir con sábana limpia y seca, ambiente cálido","Exponer solo la zona que se atiende","Control de temperatura frecuente"],["Temperatura baja"]]];
+const pedG={
+Respiración:["Tiraje","Quejido","Aleteo nasal","SpO₂ baja","Cianosis","Secreciones abundantes","Tos ineficaz"],
+"Hidratación y digestivo":["Vómito","Diarrea","Rechazo al alimento","Mucosas secas","Diuresis escasa","Llenado capilar lento"],
+"Estado general":["Quemadura","Fiebre","Letargo","Irritabilidad","Convulsiones","Dolor","Herida","Catéter o sonda"]};
+const dxP=[
+["Patrón respiratorio ineficaz",["Tiraje","Quejido","Aleteo nasal","SpO₂ baja","Cianosis"],"Respiración sin esfuerzo",["Vigilar FR, SpO₂ y esfuerzo","Posición cómoda","Oxígeno según indicación"]],
+["Limpieza deficiente de la vía aérea",["Secreciones abundantes","Tos ineficaz","SpO₂ baja"],"Vía aérea permeable",["Aseo nasal","Aspirar solo si se necesita","Fisioterapia indicada"]],
+["Déficit de volumen de líquidos",["Vómito","Diarrea","Mucosas secas","Diuresis escasa","Llenado capilar lento","Rechazo al alimento"],"Hidratación adecuada",["Balance de líquidos","Hidratación indicada","Pesar a diario"]],
+["Temperatura corporal elevada",["Fiebre","Irritabilidad","Letargo","Mucosas secas"],"Temperatura en rango",["Controlar temperatura","Medidas y antitérmico según indicación","Vigilar convulsiones"]],
+["Dolor agudo",["Dolor","Irritabilidad","Herida"],"Dolor controlado",["Escala según edad","Analgesia indicada","Distracción y compañía familiar"]],
+["Riesgo de infección",["Catéter o sonda","Herida","Quemadura","Fiebre"],"Sin datos de infección",["Higiene de manos","Revisar sitios de inserción","Técnica aséptica"]],
+["Deterioro de la integridad de la piel",["Quemadura","Herida","Dolor"],"Piel íntegra o en curación",["Cuidado de la herida o quemadura según protocolo","Vigilar signos de infección","Proteger zonas especiales"],["Quemadura","Herida"],["Quemadura"]],
+["Riesgo de shock",["Quemadura","Llenado capilar lento","Diuresis escasa","Letargo"],"Perfusión y volumen circulante adecuados",["Reanimación hídrica según indicación médica","Diuresis horaria en meta","Vigilar FC, llenado capilar y estado de alerta"],["Quemadura","Llenado capilar lento"]]];
+
+// ================== utilidades ==================
+const VERSION="Piloto 1.0 · diciembre 2026";
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3800)};
+const fmt=iso=>new Date(iso).toLocaleString("es-MX",{dateStyle:"short",timeStyle:"short"});
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sinAc=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const chk=(v,c,on)=>`<input type="checkbox" class="${c}" value="${esc(v)}"${on?" checked":""}>`;
+const numDe=e=>e?parseFloat(String(e.value).replace(",",".")):NaN;
+function confirmar(txt,si="Sí"){return new Promise(r=>{const d=$("#dlg-conf");$("#cf-txt").textContent=txt;$("#cf-si").textContent=si;d.returnValue="";d.onclose=()=>r(d.returnValue==="si");d.showModal()})}
+function descargar(nombre,texto,tipo){
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Archivo descargado: "+nombre)}
+ catch(e){toast("Este navegador no permitió descargar el archivo")}
+}
+
+// ================== almacenamiento cifrado ==================
+const K_CFG="vpe:cfg",K_DB="vpe:db";
+let KEY=null,DB=null,CFG=null,YO=null,TURNO="";
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derivar(pw,salt,iter){const k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function cifrar(o,key=KEY){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,te.encode(JSON.stringify(o)));return{iv:b64(iv),ct:b64(ct)}}
+async function descifrar(box,key){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(box.iv)},key,ub64(box.ct));return JSON.parse(td.decode(pt))}
+const leerLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const ponerLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let cola=Promise.resolve();
+function guardarDB(){cola=cola.then(async()=>{if(!KEY||!DB)return false;const ok=ponerLS(K_DB,await cifrar(DB));if(!ok)toast("No se pudo guardar: el almacenamiento está lleno o bloqueado");return ok});return cola}
+
+// ================== vistas ==================
+let vista="";
+function mostrar(n){
+ vista=n;all(".view").forEach(v=>v.hidden=v.id!=="v-"+n);
+ $("#top").hidden=!(KEY&&YO);$("#v-bar").hidden=n!=="val";
+ if(KEY&&YO){$("#t-uni").textContent=CFG.unidad+" · "+CFG.servicio;$("#t-yo").textContent=YO.nombre+" · Turno "+TURNO}
+ scrollTo(0,0);
+}
+
+// ---- configuración inicial
+$("#f-setup").onsubmit=async e=>{
+ e.preventDefault();const pw=$("#s-pw").value;
+ if(pw!==$("#s-pw2").value)return $("#s-err").textContent="Las contraseñas no coinciden.";
+ if(pw.length<8)return $("#s-err").textContent="Usa al menos 8 caracteres.";
+ if(!$("#s-ok").checked)return $("#s-err").textContent="Marca la casilla de conformidad.";
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iter=310000;
+ $("#s-err").textContent="Preparando el cifrado…";
+ KEY=await derivar(pw,salt,iter);
+ CFG={v:1,unidad:$("#s-uni").value.trim(),servicio:$("#s-ser").value.trim(),salt:b64(salt),iter,creado:new Date().toISOString(),disp:uid().slice(0,6)};
+ DB={enf:[],pac:[],met:[],com:[],borr:null};
+ if(!ponerLS(K_CFG,CFG)){$("#s-err").textContent="Este navegador no permite guardar datos (¿modo incógnito?).";return}
+ await guardarDB();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
+ e.target.reset();$("#s-err").textContent="";pintaQuien();mostrar("quien");
+};
+
+// ---- desbloqueo
+let fallos=0,esperaHasta=0;
+$("#f-lock").onsubmit=async e=>{
+ e.preventDefault();const err=$("#l-err");
+ if(Date.now()<esperaHasta)return err.textContent=`Demasiados intentos. Espera ${Math.ceil((esperaHasta-Date.now())/1000)} s.`;
+ $("#l-btn").disabled=true;err.textContent="Verificando…";
+ try{
+  const key=await derivar($("#l-pw").value,ub64(CFG.salt),CFG.iter),box=leerLS(K_DB);
+  if(!box)throw new Error("sin datos");
+  DB=await descifrar(box,key);KEY=key;fallos=0;err.textContent="";$("#l-pw").value="";
+  DB.com=DB.com||[];DB.met=DB.met||[];
+  pintaQuien();mostrar("quien");
+ }catch(x){fallos++;if(fallos>=5)esperaHasta=Date.now()+30000*2**(fallos-5);err.textContent="Contraseña incorrecta."+(fallos>=5?" Espera antes de reintentar.":"")}
+ $("#l-btn").disabled=false;
+};
+async function bloquear(motivo){
+ if(!KEY)return;
+ if(vista==="val")await guardaBorrador();
+ await cola;KEY=null;DB=null;YO=null;limpiarForm();
+ $("#l-uni").textContent=CFG.unidad+" · "+CFG.servicio;mostrar("lock");
+ if(motivo)$("#l-err").textContent=motivo;
+}
+$("#b-lock").onclick=()=>bloquear();
+let ultimo=Date.now(),oculto=0;
+["pointerdown","keydown","input"].forEach(t=>addEventListener(t,()=>ultimo=Date.now(),{passive:true}));
+setInterval(()=>{if(KEY&&Date.now()-ultimo>5*60000)bloquear("Se bloqueó por inactividad.")},15000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){oculto=Date.now();if(vista==="val")guardaBorrador()}else if(KEY&&oculto&&Date.now()-oculto>2*60000)bloquear("Se bloqueó al volver a la app.")});
+
+// ---- ¿quién está de turno?
+function turnoPorHora(){const h=new Date().getHours();return h>=7&&h<14?"Matutino":h>=14&&h<21?"Vespertino":"Nocturno"}
+function pintaQuien(){
+ $("#q-turno").value=turnoPorHora();
+ $("#q-lista").innerHTML=DB.enf.length?DB.enf.map((p,i)=>`<button class="sec" style="width:100%;margin-bottom:8px;justify-content:flex-start" data-enf="${i}">${esc(p.nombre)}${p.ced?` · ${esc(p.ced)}`:""}</button>`).join(""):"<p class='small'>Aún no hay personal registrado. Agrégate abajo.</p>";
+ $("#q-nueva").open=!DB.enf.length;
+}
+$("#q-lista").onclick=e=>{const b=e.target.closest("[data-enf]");if(!b)return;entrar(DB.enf[+b.dataset.enf])};
+$("#f-enf").onsubmit=async e=>{
+ e.preventDefault();const nombre=$("#e-nom").value.trim();if(!nombre)return;
+ const p={cod:"E"+String(DB.enf.length+1).padStart(2,"0"),nombre,ced:$("#e-ced").value.trim(),alta:new Date().toISOString()};
+ DB.enf.push(p);await guardarDB();e.target.reset();entrar(p);
+};
+function entrar(p){YO=p;TURNO=$("#q-turno").value;pintaCenso();mostrar("censo")}
+
+// ================== censo y paciente ==================
+const activos=()=>DB.pac.filter(p=>!p.altaEn);
+function pintaCenso(){
+ const q=sinAc($("#c-bus").value.trim());
+ const camas={};activos().forEach(p=>{if(p.cama)camas[p.cama]=(camas[p.cama]||0)+1});
+ const l=activos().filter(p=>!q||sinAc([p.cama,p.exp,p.ini].join(" ")).includes(q)).sort((a,b)=>String(a.cama).localeCompare(String(b.cama),"es",{numeric:true}));
+ const b=DB.borr;
+ $("#c-borr").innerHTML=b?`<div class="prev"><b>Valoración sin terminar</b> (cama ${esc(b.f.cama||"sin cama")}, ${esc(b.autor||"")}, ${fmt(b.t)}).<div class="acts"><button id="br-si">Continuar</button><button class="sec" id="br-no">Descartar</button></div></div>`:"";
+ $("#c-lista").innerHTML=l.length?l.map(p=>{
+  const u=p.vals[p.vals.length-1]||{},esTurno=u.fecha&&Date.now()-Date.parse(u.fecha)<12*3600e3&&u.turno===TURNO;
+  return `<div class="card"><h3>Cama ${esc(p.cama||"—")} ${p.ini?"· "+esc(p.ini):""}</h3>
+<p class="meta">Exp. ${esc(p.exp||"—")} · ${esc(p.area)} · ${esc(p.edad||"")} ${esc(p.edad?p.uni:"")}</p>
+<p class="meta">Última valoración: ${u.fecha?fmt(u.fecha)+" · "+esc(u.turno)+" · "+esc(u.autor):"ninguna"}</p>
+<div class="badges">${(u.alertas||[]).map(a=>`<span class="badge">${esc(a)}</span>`).join("")}${camas[p.cama]>1?`<span class="badge">Cama repetida en el censo</span>`:""}${esTurno?`<span class="badge n">Valorado en este turno</span>`:`<span class="badge n">Pendiente de valorar en este turno</span>`}</div>
+${u.pend?`<p class="meta"><b>Pendientes:</b> ${esc(u.pend)}</p>`:""}
+<div class="acts"><button data-val="${p.id}">Valorar</button><button class="sec" data-ver="${p.id}">Ver historial</button></div></div>`}).join(""):`<p>${q?"Sin coincidencias.":"No hay pacientes en el censo. Empieza con «Nueva valoración»."}</p>`;
+}
+$("#c-bus").oninput=pintaCenso;
+$("#c-lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.val)abrirVal(b.dataset.val);if(b.dataset.ver)abrirPac(b.dataset.ver)};
+$("#c-borr").onclick=async e=>{
+ if(e.target.id==="br-si"){const b=DB.borr;abrirVal(b.pac,b)}
+ if(e.target.id==="br-no"&&await confirmar("¿Descartar la valoración sin terminar?","Descartar")){DB.borr=null;await guardarDB();pintaCenso()}
+};
+$("#b-censo").onclick=async()=>{if(vista==="val"&&!(await salirVal()))return;pintaCenso();mostrar("censo")};
+$("#b-nueva").onclick=()=>abrirVal(null);
+
+let pacAct=null;
+function abrirPac(id){
+ const p=DB.pac.find(x=>x.id===id);if(!p)return;pacAct=p;$("#f-pedit").hidden=true;
+ $("#p-cab").innerHTML=`<h1>Cama ${esc(p.cama||"—")} ${p.ini?"· "+esc(p.ini):""}</h1><p class="meta">Expediente ${esc(p.exp||"—")} · ${esc(p.area)} · ${esc(p.edad||"")} ${esc(p.edad?p.uni:"")} · En el censo desde ${fmt(p.creado)}</p>`;
+ $("#p-hist").innerHTML=p.vals.slice().reverse().map((v,i)=>`<details class="card"${i?"":" open"}><summary><b>${fmt(v.fecha)}</b> · ${esc(v.turno)} · ${esc(v.autor)}</summary><div class="badges">${(v.alertas||[]).map(a=>`<span class="badge">${esc(a)}</span>`).join("")}</div><pre>${esc(v.res)}</pre><button class="sec" data-imp="${v.id}">Imprimir esta hoja</button></details>`).join("")||"<p>Sin valoraciones.</p>";
+ mostrar("pac");
+}
+$("#p-volver").onclick=()=>{pintaCenso();mostrar("censo")};
+$("#p-val").onclick=()=>abrirVal(pacAct.id);
+$("#p-hist").onclick=e=>{const id=e.target.dataset.imp;if(!id)return;const v=pacAct.vals.find(x=>x.id===id);imprimir(v.res,v.autor,v.ced)};
+$("#p-edit").onclick=()=>{const f=$("#f-pedit");f.hidden=!f.hidden;$("#pe-cama").value=pacAct.cama||"";$("#pe-exp").value=pacAct.exp||"";$("#pe-ini").value=pacAct.ini||""};
+$("#pe-x").onclick=()=>$("#f-pedit").hidden=true;
+$("#f-pedit").onsubmit=async e=>{e.preventDefault();pacAct.cama=$("#pe-cama").value.trim();pacAct.exp=$("#pe-exp").value.trim();pacAct.ini=$("#pe-ini").value.trim().toUpperCase();await guardarDB();abrirPac(pacAct.id);toast("Datos actualizados")};
+$("#p-alta").onclick=async()=>{
+ if(!(await confirmar("¿Dar de alta del censo? Se borran sus valoraciones de este dispositivo (ya deben estar en el expediente). Los indicadores anónimos del piloto se conservan.","Dar de alta")))return;
+ DB.pac=DB.pac.filter(x=>x!==pacAct);await guardarDB();toast("Paciente dado de alta del censo");pintaCenso();mostrar("censo");
+};
+
+// ================== valoración (reglas clínicas del prototipo) ==================
+const dxN=[...dx];
+const campos=[["sg","Semanas de gestación"],["peso","Peso (g)"],["fc","FC (lpm)"],["fr","FR (rpm)"],["ta","TA (mmHg)"],["spo2","SpO₂ (%)"],["temp","Temperatura (°C)"],["glu","Glucosa capilar (mg/dL)"]];
+$("#datos").innerHTML=campos.map(([k,n])=>`<label class="f">${n}<input class="d" id="f-${k}" data-n="${n}" ${k==="ta"?'placeholder="120/80" inputmode="text"':'inputmode="decimal"'} autocomplete="off"></label>`).join("");
+const val=k=>numDe($("#f-"+k));
+const sist=()=>{const m=$("#f-ta").value.match(/(\d{2,3})\s*\/\s*\d{2,3}/)||$("#f-ta").value.match(/^\s*(\d{2,3})\s*$/);return m?+m[1]:NaN};
+const nom=l=>(N[l]||{n:l}).n;
+const domTxt=l=>{const x=N[l];return x?`Dominio ${x.d} · Clase ${x.c} · Código ${x.k}`:"Sin equivalente directo en NANDA 2024-2026: revisar con el equipo"};
+let area="UCIN",elegidos=new Set(),quitadas=new Set(),celeg=new Set(),ultSug=[],curPac=null,practica=false,tInicio=Date.now(),escArea="";
+const listaDx=()=>area==="UCIN"?dxN:area==="Pediatría"?dxP:dxA;
+const listaG=()=>{if(area==="UCIN")return grupos;if(area==="Pediatría")return pedG;const g={...adulto};if(area==="UCIA")g["Terapia intensiva"]=["Con ventilación mecánica"];return g};
+function anios(){const v=parseFloat($("#edad").value.replace(",","."));return v/({días:365,meses:12,años:1})[$("#unidad").value]}
+function derivados(){
+ const T=val("temp"),S=val("spo2"),F=val("fc"),R=val("fr"),G=val("glu"),P=sist(),q=numDe($("#qscq")),o=[];
+ if(q>0)o.push("Quemadura");
+ const quem=q>0||all(".s:checked").some(x=>x.value==="Quemadura");
+ if(area==="UCIN"){if(T<36.5)o.push("Temperatura baja");if(T>37.5)o.push("Temperatura alta");if(G<47)o.push("Glucosa baja")}
+ else{
+  if(T<36||(quem&&T<36.5))o.push("Temperatura baja");if(T>=38)o.push("Fiebre");if(S<(area==="Pediatría"?92:90))o.push("SpO₂ baja");
+  if(area!=="Pediatría"){if(F>100)o.push("Taquicardia");if(R>20)o.push("Respiración rápida");if(P<90)o.push("Hipotensión")}
+  else{const a=anios();if(!isNaN(a)&&P<(a<1?70:a<10?70+2*Math.floor(a):90))o.push("Hipotensión")}
+  if(G<70)o.push("Glucosa baja");if(G>180)o.push("Glucosa alta");
+ }
+ return o}
+const marcados=()=>[...new Set([...all(".s:checked").map(e=>e.value),...derivados()])];
+const clave=(d,m)=>!d[4]||d[4].some(s=>m.includes(s));
+function cQuem(c,nino){
+ const m=marcados();if(!m.includes("Quemadura"))return;
+ const T=val("temp"),S=val("spo2"),q=numDe($("#qscq"));
+ c.unshift("Quemadura: sigue el protocolo de quemados (ABCDE, vía aérea, SCQ y profundidad, hora de la lesión).");
+ if(S<92)c.unshift("Quemado con SpO₂ menor de 92 %: avisa de inmediato; es criterio para valorar intubación.");
+ if(T<36.5)c.unshift("Quemado con temperatura menor de 36.5 °C: prevenir hipotermia ya (sábana limpia y seca, ambiente cálido, sin hielo ni compresas frías).");
+ else c.push("Mantener normotermia: cubrir con sábana limpia y seca, ambiente cálido.");
+ c.push(`Reanimación con Ringer lactato según la calculadora e indicación médica; diuresis horaria con meta de ${nino?"1 mL/kg/h o más en menores de 30 kg":"0.5 a 1 mL/kg/h"}.`);
+ if(q>=20)c.push("SCQ de 20 % o más: dos accesos venosos de grueso calibre, sonda vesical y valorar referencia a unidad de quemados.");
+ c.push("Analgesia multimodal según indicación y reevaluar dolor; vacuna antitetánica; sin antibiótico profiláctico de rutina.","Apósito estéril, seco y no adherente; elevar extremidades quemadas y cabecera a 30°.");
+}
+function adultos(){
+ const n=val,m=marcados(),hay=(...l)=>l.some(s=>m.includes(s)),c=[];
+ if(n("spo2")<90||hay("SpO₂ baja","Cianosis"))c.push("Oxigenación comprometida: valorar vía aérea, elevar cabecera si no está contraindicado y avisar.");
+ if(n("temp")>=38||hay("Fiebre"))c.push("Fiebre: valorar foco infeccioso, avisar y seguir protocolo de sepsis si aplica.");
+ if(n("fc")<50||n("fc")>120||hay("Hipotensión","Mala perfusión"))c.push("Inestabilidad posible: repetir signos, vigilar perfusión y diuresis, avisar.");
+ if(hay("Con ventilación mecánica"))c.push("Ventilación mecánica: cabecera elevada, higiene bucal, revisar tubo y circuito.");
+ if(hay("Inmovilidad","Lesión por presión o enrojecimiento"))c.push("Cambios de posición y revisión de piel según valoración de riesgo.");
+ if(hay("Confusión","Debilidad o marcha inestable"))c.push("Medidas contra caídas: cama baja, timbre al alcance, vigilancia.");
+ if(hay("Dolor"))c.push("Valorar dolor con escala y reevaluar tras la intervención.");
+ if(hay("Glucosa baja"))c.unshift("Glucosa baja: aplica el protocolo de hipoglucemia de tu unidad, avisa y repite la glucemia.");
+ if(n("temp")<35)c.unshift("Temperatura menor de 35 °C: hipotermia, avisa de inmediato y aplica recalentamiento según protocolo.");
+ else if(n("temp")<36)c.push("Temperatura baja: conservar calor y repetir medición.");
+ cQuem(c,false);
+ return c;
+}
+function pedia(){
+ const n=val,a=anios(),m=marcados(),hay=(...l)=>l.some(s=>m.includes(s)),c=[];
+ if(!isNaN(a)){
+  const r=a<1?[100,190,30,53]:a<3?[98,140,22,37]:a<6?[80,120,20,28]:a<12?[75,118,18,25]:[60,100,12,20];
+  const fc=n("fc"),fr=n("fr");
+  if(fc<r[0]||fc>r[1])c.push(`FC fuera del rango despierto para la edad (${r[0]} a ${r[1]}).`);
+  if(fr<r[2]||fr>r[3])c.push(`FR fuera del rango para la edad (${r[2]} a ${r[3]}).`);
+ }else c.push("Captura la edad para comparar signos vitales.");
+ if(n("spo2")<92||hay("SpO₂ baja","Cianosis","Tiraje","Quejido"))c.push("Compromiso respiratorio: valorar vía aérea y avisar.");
+ if(n("temp")>=38||hay("Fiebre"))c.push("Fiebre: buscar foco, vigilar hidratación y avisar.");
+ if(hay("Llenado capilar lento","Diuresis escasa","Letargo"))c.push("Vigilar perfusión y líquidos; avisar de inmediato.");
+ if(hay("Hipotensión"))c.unshift("Presión sistólica por debajo del mínimo para la edad (PALS): hipotensión, avisa de inmediato.");
+ if(hay("Glucosa baja"))c.unshift("Glucosa baja: aplica el protocolo de hipoglucemia de tu unidad, avisa y repite la glucemia.");
+ c.push("Incluir a la familia y revisar barandales.");
+ cQuem(c,true);
+ return c;
+}
+function cuidados(){
+ if(area==="Pediatría")return pedia();
+ if(area!=="UCIN")return adultos();
+ const n=val,sg=n("sg"),T=n("temp"),fc=n("fc"),m=marcados(),hay=(...l)=>l.some(s=>m.includes(s)),c=[];
+ if(fc<100)c.push("FC menor de 100: pide ayuda de inmediato, valora respiración y ventilación según PRN.");
+ if(sg<32)c.push("Menor de 32 semanas: manipulación delicada, cabeza en línea media y apenas elevada, sin Trendelenburg.","Evitar infusiones IV rápidas y presiones altas de ventilación.");
+ if(sg<37||hay("Prematurez"))c.push("Prematuro: vigilar temperatura, glucemia, apnea y bradicardia.");
+ if(T<36.5||hay("Temperatura baja"))c.push("Aportar calor de forma controlada, retrasar el baño, repetir temperatura y valorar glucemia.");
+ if(T>37.5||hay("Temperatura alta"))c.push("Evitar sobrecalentamiento: revisar fuente de calor y valorar infección.");
+ if(hay("Quejido","Tiraje","Aleteo nasal","SpO₂ baja","Cianosis","Respiración rápida"))c.push("Monitorizar SpO₂, evitar aspiración innecesaria y agrupar cuidados.","Si empeora de forma súbita, avisar: descartar neumotórax y, si está intubado, tubo desplazado u obstruido.");
+ if(hay("Apnea","Convulsiones","Irritabilidad","Hipotonía"))c.push("Vigilar apnea, evitar hipertermia y solicitar valoración de glucosa y electrolitos.");
+ if(hay("Requirió reanimación"))c.push("Glucemia pronto y a intervalos; valorar con el médico si es candidato a hipotermia terapéutica (urgente).");
+ if(hay("Glucosa baja"))c.unshift("Glucosa baja: avisa y aplica el protocolo de hipoglucemia neonatal de tu unidad; repite la glucemia.");
+ if(hay("Hipotensión","Taquicardia","Mala perfusión"))c.push("Monitorizar presión arterial, perfusión, diuresis y FC.");
+ if(hay("Distensión abdominal","Vómito","Residuo gástrico"))c.push("Consultar si se retrasa la alimentación o se requiere descompresión gástrica.");
+ if(hay("Diuresis escasa"))c.push("Controlar diuresis y peso; comentar electrolitos.");
+ if(hay("Palidez","Petequias o hematomas","Ictericia"))c.push("Comentar biometría hemática, bilirrubina o coagulación.");
+ if(hay("En CPAP o ventilador")&&(fc<100||hay("SpO₂ baja","Cianosis","Apnea")))c.unshift("Deterioro con soporte, revisa DONE: Desplazado, Obstruido, Neumotórax o derrame, fallo del Equipo.");
+ if(hay("Con CVU o PICC")&&(fc<100||hay("Hipotensión","Taquicardia","Mala perfusión","Pulsos débiles o llenado lento")))c.unshift("Con catéter central y deterioro: avisa de urgencia, descartar taponamiento pericárdico.");
+ if(hay("Pulsos débiles o llenado lento","Piel moteada","Mala perfusión","Hipotensión"))c.push("Posible choque: avisar al médico y valorar estudio de sepsis.");
+ if(fc>220)c.push("FC mayor de 220: comprobar pulso y perfusión, monitor o ECG y avisar (posible taquiarritmia).");
+ if(T<36.5)c.push("Hipotermia "+(T<32?"grave":T<36?"moderada":"leve")+" (estadios de NANDA 2024-2026).");
+ return c;
+}
+function sugerencias(){
+ const m=marcados(),D=listaDx();
+ const l=D.map(d=>({d,ev:d[1].filter(s=>m.includes(s))})).filter(x=>(x.ev.length>1&&clave(x.d,m))||(x.d[5]&&x.d[5].some(s=>m.includes(s)))||elegidos.has(x.d[0])).sort((a,b)=>b.ev.length-a.ev.length);
+ ultSug=l.filter(x=>x.ev.length>1||(x.d[5]&&x.d[5].some(s=>m.includes(s)))).map(x=>x.d[0]);
+ $("#dx").innerHTML=l.length?l.map(({d,ev})=>{const k=d[0],on=elegidos.has(k);return `<div class="dx"><label>${chk(k,"e",on)}<span>${esc(nom(k))}</span></label><p><b>${esc(domTxt(k))}</b></p><p>${ev.length} datos lo apoyan: ${esc(ev.join(", ")||"ninguno marcado")}</p>${on?`<p>Resultado esperado: ${esc(d[2])}</p><p>${esc(ref[k]||"")}</p>`+d[3].map(a=>`<label class="opt">${chk(k+"|"+a,"a",!quitadas.has(k+"|"+a))}<span>${esc(a)}</span></label>`).join(""):""}</div>`}).join(""):"<p>Marca al menos dos signos relacionados para ver sugerencias.</p>";
+ resumen();
+}
+// ---- alertas
+function alertas(){
+ const m=marcados(),T=val("temp"),F=val("fc"),av=[],e=valEsc();
+ if(area==="UCIN"&&(T<36.5||T>37.5))av.push("Temperatura fuera de 36.5–37.5 °C");
+ if(area==="UCIN"&&F<100)av.push("FC menor de 100");
+ if(area!=="UCIN"&&T<35)av.push("Hipotermia menor de 35 °C");
+ if(m.includes("SpO₂ baja"))av.push("SpO₂ baja");
+ if(m.includes("Hipotensión"))av.push("Hipotensión");
+ if(m.includes("Glucosa baja"))av.push("Glucosa baja");
+ if(m.includes("Convulsiones"))av.push("Convulsiones: avisar al médico de inmediato");
+ if(m.includes("Apnea"))av.push("Apnea");
+ if(e.Ocular&&e.Verbal&&e.Motora&&e.Ocular+e.Verbal+e.Motora<=8)av.push("Glasgow 8 o menos");
+ const sil=["Movimiento toracoabdominal","Tiraje intercostal","Retracción xifoidea","Aleteo nasal","Quejido espiratorio"];
+ if(area==="UCIN"&&sil.every(k=>k in e)&&sil.reduce((a,k)=>a+e[k],0)>=7)av.push("Silverman grave");
+ return av;
+}
+function errCaptura(){
+ const lim={fc:[20,300],fr:[4,150],spo2:[40,100],temp:[30,43],glu:[10,800]},o=[];
+ for(const k in lim){const x=val(k);if(x<lim[k][0]||x>lim[k][1])o.push(`Revisa ${campos.find(c=>c[0]===k)[1]}: el valor ${x} parece un error de captura.`)}
+ const p=sist();if(p<30||p>260)o.push(`Revisa la TA: ${p} mmHg parece un error de captura.`);
+ if($("#f-ta").value.trim()&&isNaN(p))o.push("Escribe la TA como 120/80.");
+ return o;
+}
+// ---- escalas
+const sel=(n,a,b)=>`<label class="f">${n}<select class="x" data-n="${n}"><option value="">Sin valorar</option>${Array.from({length:b-a+1},(_,i)=>`<option>${a+i}</option>`).join("")}</select></label>`;
+function valEsc(){const v={};all("select.x").forEach(e=>{if(e.value!=="")v[e.dataset.n]=+e.value});return v}
+function pintaEsc(){
+ const prev=valEsc();escArea=area;
+ const grupo=(t,h)=>`<h3>${t}</h3><div class="row">${h}</div>`;
+ const dolor=grupo("Dolor (0 a 10, escala adecuada a la edad)",sel("Dolor",0,10));
+ $("#esc").innerHTML=area==="UCIN"?grupo("Silverman-Andersen (0 normal, 2 peor)",["Movimiento toracoabdominal","Tiraje intercostal","Retracción xifoidea","Aleteo nasal","Quejido espiratorio"].map(n=>sel(n,0,2)).join("")):area==="Pediatría"?dolor:dolor+grupo("Glasgow",sel("Ocular",1,4)+sel("Verbal",1,5)+sel("Motora",1,6))+grupo("Braden (total de tu formato)",sel("Braden",6,23));
+ all("select.x").forEach(e=>{if(e.dataset.n in prev)e.value=prev[e.dataset.n]});
+}
+function escalas(){
+ const v=valEsc(),o=[],k=Object.keys(v);
+ if(area==="UCIN"&&k.length===5){const s=k.reduce((a,x)=>a+v[x],0);o.push(`Silverman-Andersen: ${s}/10, ${s===0?"sin dificultad":s<4?"leve":s<7?"moderada":"grave"}`)}
+ if("Dolor" in v)o.push(`Dolor: ${v.Dolor}/10`);
+ if("Ocular" in v&&"Verbal" in v&&"Motora" in v){const g=v.Ocular+v.Verbal+v.Motora;o.push(`Glasgow: ${g}/15${g<=8?", grave: avisar":g<=12?", moderado":""}`)}
+ if("Braden" in v)o.push(`Braden: ${v.Braden}, riesgo ${v.Braden<=12?"alto":v.Braden<=14?"moderado":v.Braden<=18?"leve":"bajo"}`);
+ return o;
+}
+// ---- quemados
+const nueves=[["Cabeza y cuello",9],["Brazo derecho",9],["Brazo izquierdo",9],["Tórax y abdomen",18],["Espalda",18],["Pierna derecha",18],["Pierna izquierda",18],["Genitales",1]];
+$("#nueves").innerHTML=nueves.map(([n,v])=>`<label class="chip"><input type="checkbox" class="qr" value="${v}" data-r="${n}">${n} ${v} %</label>`).join("");
+all(".chk").forEach(c=>c.innerHTML=c.dataset.l.split("|").map(s=>`<label class="opt"><input type="checkbox" class="pc" data-p="${c.dataset.p}" value="${esc(s)}"><span>${esc(s)}</span></label>`).join(""));
+function liquidos(){
+ const kg=numDe($("#qkg")),scq=numDe($("#qscq")),h=numDe($("#qh"))||0,el=$("#qtipo").value==="e",nino=$("#qgr").value==="n";
+ if(!(kg>0&&scq>0))return null;
+ const f=nino?(el?4:3):(el?4:2),s=Math.min(scq,50),tot=f*kg*s,r=x=>Math.round(x),o=[];
+ o.push(`${f} mL × ${kg} kg × ${s} % = ${r(tot)} mL de Ringer lactato en 24 h.`);
+ if(scq>50)o.push("La SCQ se calcula con un máximo de 50 %.");
+ o.push(h<8?`Primera mitad: ${r(tot/2)} mL en las ${r((8-h)*10)/10} h que faltan para cumplir 8 h desde la quemadura (${r(tot/2/(8-h))} mL/h).`:"Ya pasaron 8 h desde la quemadura: ajusta el ritmo con el médico.");
+ o.push(`Segunda mitad: ${r(tot/2)} mL en las siguientes 16 h (${r(tot/32)} mL/h).`);
+ if(nino&&kg<30){const m=kg<=10?100*kg:kg<=20?1000+50*(kg-10):1500+20*(kg-20);o.push(`Mantenimiento aparte (Holliday-Segar, solución glucosada con electrolitos): ${r(m)} mL en 24 h (${r(m/24)} mL/h). Glucosa capilar cada 4 a 6 h.`)}
+ const u=nino?(kg<=30?"1 a 2":"0.5"):"0.5 a 1";
+ o.push(`Meta de diuresis: ${u} mL/kg/h (≈ ${nino&&kg<=30?r(kg)+" a "+r(2*kg):nino?r(kg*.5)+" o más":r(kg*.5)+" a "+r(kg)} mL/h). Si no se alcanza, ajusta la infusión ${nino?"20 a 25":"10 a 20"} % cada hora según indicación médica.`);
+ return{txt:o};
+}
+function calcQ(){const q=liquidos();$("#qres").innerHTML=q?q.txt.map(x=>`<p>${esc(x)}</p>`).join("")+"<p><b>Verifica el cálculo y la indicación con el médico antes de aplicar.</b></p>":"<p>Captura peso y SCQ para calcular.</p>";sugerencias()}
+// ---- catálogo NANDA
+const flat=[];CAT.forEach(([d,cs])=>cs.forEach(([c,s])=>s&&s.split("|").forEach(it=>{const[n,p]=it.split("~");flat.push({n,p,d,c})})));
+function clases(){const d=CAT.find(x=>x[0]===$("#cdom").value);$("#ccla").innerHTML=d[1].map(([c])=>`<option>${c}</option>`).join("");pintaCat()}
+function pintaCat(){
+ const q=sinAc($("#cbus").value.trim()),busca=q.length>=3,d=$("#cdom").value,c=$("#ccla").value;
+ const l=flat.map((x,i)=>[x,i]).filter(([x])=>busca?sinAc(x.n).includes(q):x.d===d&&x.c===c);
+ $("#clis").innerHTML=(busca?`<p>${l.length} resultado(s) en todo el catálogo.</p>`:"")+(l.length?l.map(([x,i])=>`<label class="opt"><input type="checkbox" class="cat" value="${i}"${celeg.has(i)?" checked":""}><span>${x.n} <small class="small">· pág. ${x.p}${busca?` · Dominio ${x.d.split(" ")[0]}, Clase ${x.c.split(" ")[0]}`:""}</small></span></label>`).join(""):busca?"<p>Sin resultados. Prueba con otra palabra.</p>":"<p>Esta clase no contiene actualmente ningún diagnóstico.</p>")+(celeg.size?`<p class="small"><b>Elegidos:</b> ${[...celeg].map(i=>esc(flat[i].n)).join("; ")}</p>`:"");
+}
+$("#cdom").innerHTML=CAT.map(([d])=>`<option>${d}</option>`).join("");
+$("#cdom").onchange=clases;$("#ccla").onchange=pintaCat;$("#cbus").oninput=pintaCat;
+// ---- resumen
+function texto(sinVS){
+ const t=["VALORACIÓN DE ENFERMERÍA"+(practica?" (CASO DE PRÁCTICA)":""),`${CFG?CFG.unidad+" · "+CFG.servicio:""}`,`Fecha: ${new Date().toLocaleString("es-MX",{dateStyle:"long",timeStyle:"short"})} · Turno: ${TURNO}`,`Cama: ${$("#cama").value||"—"} · Expediente: ${$("#exp").value||"—"}${$("#ini").value?" · Iniciales: "+$("#ini").value:""} · Área: ${area}`];
+ if($("#edad").value)t.push("Edad: "+$("#edad").value+" "+$("#unidad").value);
+ const sv=all(".d").filter(e=>e.value&&!e.parentElement.hidden).map(e=>`${e.dataset.n}: ${e.value}`);if(sv.length)t.push(sv.join(" · "));
+ const al=alertas();if(al.length)t.push("ALERTAS: "+al.join("; "));
+ t.push("Signos y síntomas: "+(marcados().join(", ")||"sin marcar"));
+ const D=listaDx();
+ elegidos.forEach(k=>{const d=D.find(x=>x[0]===k);if(!d)return;t.push("","Diagnóstico: "+nom(k),domTxt(k),"Se apoya en: "+d[1].filter(s=>marcados().includes(s)).join(", "),"Resultado esperado: "+d[2],"Intervenciones: "+(d[3].filter(a=>!quitadas.has(k+"|"+a)).join("; ")||"ninguna"))});
+ if(celeg.size)t.push("","Diagnósticos elegidos del catálogo NANDA-I:",...[...celeg].map(i=>{const x=flat[i];return `- ${x.n} (Dominio ${x.d} · Clase ${x.c} · pág. ${x.p})`}));
+ const c=cuidados();if(c.length)t.push("","Cuidados sugeridos (validados por quien firma):",...c.map(x=>"- "+x));
+ const e=escalas();if(e.length)t.push("","Escalas: "+e.join(" · "));
+ const q=liquidos();if(q)t.push("","Líquidos (Parkland): "+q.txt.join(" "));
+ const pr={};all(".pc:checked").forEach(x=>{if(sinVS&&x.dataset.p==="Violencia sexual")return;(pr[x.dataset.p]=pr[x.dataset.p]||[]).push(x.value)});
+ for(const p in pr)t.push("","Protocolo "+p+": "+pr[p].join("; "));
+ if($("#pend").value)t.push("","Pendientes para el siguiente turno: "+$("#pend").value);
+ t.push("","Valoró: "+(YO?YO.nombre+(YO.ced?" · Cédula "+YO.ced:""):""));
+ return t.join("\n");
+}
+function resumen(){
+ if(escArea!==area)pintaEsc();
+ const av=[...alertas(),...errCaptura()];
+ $("#alerta").textContent=av.join(" · ");$("#alerta").hidden=!av.length;
+ const c=cuidados();
+ $("#cuid").innerHTML=c.length?c.map(x=>`<p>• ${esc(x)}</p>`).join(""):"<p>Captura datos o marca signos para ver cuidados.</p>";
+ $("#res").value=texto(false);
+ if(vista==="val"&&!practica)programaBorrador();
+}
+// ---- área y edad
+function pintaSignos(){const prev=new Set(all(".s:checked").map(x=>x.value));$("#signos").innerHTML=Object.entries(listaG()).map(([k,l])=>`<h3>${k}</h3><div class="row">${l.map(s=>`<label class="chip">${chk(s,"s",prev.has(s))}${s}</label>`).join("")}</div>`).join("")}
+function aplicarArea(a){
+ area=a;$("#area").value=a;const u=a==="UCIN";pintaSignos();
+ $("#f-sg").parentElement.hidden=!u;
+ const p=$("#f-peso");p.dataset.n=u?"Peso (g)":"Peso (kg)";p.parentElement.firstChild.textContent=p.dataset.n;
+ const nombres=new Set(listaDx().map(d=>d[0]));[...elegidos].forEach(k=>nombres.has(k)||elegidos.delete(k));
+ $("#qgr").value=u||a==="Pediatría"?"n":"a";
+ pintaEsc();sugerencias();
+}
+$("#area").onchange=e=>aplicarArea(e.target.value);
+function porEdad(){const a=anios();if(isNaN(a))return resumen();const n=a<=28/365?"UCIN":a<18?"Pediatría":area==="UCIA"?"UCIA":"Hospitalización";if(n!==area)aplicarArea(n);else sugerencias()}
+$("#edad").onchange=porEdad;$("#unidad").onchange=porEdad;
+// ---- eventos del formulario
+document.addEventListener("change",e=>{
+ const c=e.target;if(!c.closest("#v-val"))return;
+ if(c.classList.contains("e")){c.checked?elegidos.add(c.value):elegidos.delete(c.value);sugerencias()}
+ else if(c.classList.contains("a")){c.checked?quitadas.delete(c.value):quitadas.add(c.value);resumen()}
+ else if(c.classList.contains("s"))sugerencias();
+ else if(c.matches("select.x,.pc"))resumen();
+ else if(c.matches(".q"))calcQ();
+ else if(c.matches(".qr")){$("#qscq").value=all(".qr:checked").reduce((a,x)=>a+ +x.value,0)||"";calcQ()}
+ else if(c.matches(".cat")){c.checked?celeg.add(+c.value):celeg.delete(+c.value);pintaCat();resumen()}
+});
+document.addEventListener("input",e=>{
+ const c=e.target;if(!c.closest("#v-val"))return;
+ if(c.classList.contains("d"))sugerencias();
+ else if(c.matches("#qkg,#qscq,#qh"))calcQ();
+ else if(c.matches("#pend,#cama,#exp,#ini,#edad"))resumen();
+});
+
+// ---- leer, cargar y limpiar el formulario
+function leerForm(){
+ const d={};all(".d").forEach(e=>d[e.id.slice(2)]=e.value);
+ return{cama:$("#cama").value.trim(),exp:$("#exp").value.trim(),ini:$("#ini").value.trim().toUpperCase(),edad:$("#edad").value.trim(),uni:$("#unidad").value,area,d,
+  s:all(".s:checked").map(x=>x.value),e:[...elegidos],q:[...quitadas],x:valEsc(),cat:[...celeg].map(i=>flat[i].n),
+  pc:all(".pc:checked").map(x=>({p:x.dataset.p,v:x.value})),qc:{kg:$("#qkg").value,scq:$("#qscq").value,h:$("#qh").value,tipo:$("#qtipo").value,gr:$("#qgr").value,r:all(".qr:checked").map(x=>x.dataset.r)},pend:$("#pend").value};
+}
+function limpiarForm(){
+ ["#cama","#exp","#ini","#edad","#pend","#qkg","#qscq","#qh","#cbus"].forEach(s=>$(s).value="");$("#unidad").value="años";
+ all(".d").forEach(e=>e.value="");all(".s,.pc,.qr").forEach(x=>x.checked=false);all("select.x").forEach(x=>x.value="");
+ elegidos.clear();quitadas.clear();celeg.clear();all("#v-val details").forEach(d=>d.open=false);$("#v-prev").innerHTML="";
+ $("#qtipo").value="t";clearTimeout(tBorr);
+}
+function cargarForm(f){
+ limpiarForm();aplicarArea(f.area||"UCIN");
+ $("#cama").value=f.cama||"";$("#exp").value=f.exp||"";$("#ini").value=f.ini||"";$("#edad").value=f.edad||"";$("#unidad").value=f.uni||"años";
+ for(const k in f.d||{}){const e=$("#f-"+k);if(e)e.value=f.d[k]}
+ all(".s").forEach(x=>x.checked=(f.s||[]).includes(x.value));
+ (f.e||[]).forEach(k=>elegidos.add(k));(f.q||[]).forEach(k=>quitadas.add(k));
+ (f.cat||[]).forEach(n=>{const i=flat.findIndex(x=>x.n===n);if(i>=0)celeg.add(i)});
+ pintaEsc();all("select.x").forEach(x=>{if(f.x&&x.dataset.n in f.x)x.value=f.x[x.dataset.n]});
+ const pcs=new Set((f.pc||[]).map(o=>o.p+"|"+o.v));all(".pc").forEach(x=>x.checked=pcs.has(x.dataset.p+"|"+x.value));
+ if(f.qc){$("#qkg").value=f.qc.kg||"";$("#qscq").value=f.qc.scq||"";$("#qh").value=f.qc.h||"";$("#qtipo").value=f.qc.tipo||"t";$("#qgr").value=f.qc.gr||"a";all(".qr").forEach(x=>x.checked=(f.qc.r||[]).includes(x.dataset.r))}
+ if(f.qc&&f.qc.scq)$("#pq").open=true;
+ pintaCat();calcQ();
+}
+// ---- borrador automático (cifrado)
+let tBorr;
+function programaBorrador(){clearTimeout(tBorr);tBorr=setTimeout(guardaBorrador,2500)}
+async function guardaBorrador(){
+ clearTimeout(tBorr);if(!KEY||!DB||practica||vista!=="val")return;
+ const f=leerForm();f.pc=f.pc.filter(x=>x.p!=="Violencia sexual");
+ const vacio=!f.cama&&!f.exp&&!f.s.length&&!Object.values(f.d).some(Boolean);
+ DB.borr=vacio?null:{f,pac:curPac,t0:tInicio,t:new Date().toISOString(),autor:YO?YO.nombre:""};
+ await guardarDB();
+}
+
+// ---- abrir, salir y guardar
+function abrirVal(pacId,borrador,demo){
+ practica=!!demo;curPac=pacId||null;vista="val";
+ const p=curPac&&DB?DB.pac.find(x=>x.id===curPac):null;
+ if(borrador){cargarForm(borrador.f);tInicio=Date.now()-(Date.parse(borrador.t)-borrador.t0)}
+ else if(demo){cargarForm(demo)}
+ else{
+  limpiarForm();tInicio=Date.now();
+  if(p){
+   const u=p.vals[p.vals.length-1]||{};
+   cargarForm({area:p.area,cama:p.cama,exp:p.exp,ini:p.ini,edad:p.edad,uni:p.uni,d:{sg:(u.d||{}).sg||"",peso:(u.d||{}).peso||""},e:u.e||[],q:u.q||[],cat:u.cat||[]});
+   if(u.fecha)$("#v-prev").innerHTML=`<div class="prev"><b>Valoración anterior:</b> ${fmt(u.fecha)} · ${esc(u.turno)} · ${esc(u.autor)}${(u.alertas||[]).length?"<br><b>Alertas:</b> "+esc(u.alertas.join("; ")):""}${u.pend?"<br><b>Pendientes que te dejaron:</b> "+esc(u.pend):""}<br><span class="small">Se copiaron los diagnósticos elegidos para dar continuidad al plan; revisa si siguen vigentes. Los signos vitales y síntomas se capturan de nuevo.</span></div>`;
+  }else aplicarArea("UCIN");
+ }
+ $("#v-tit").textContent=demo?"Caso de práctica":p?`Valoración · Cama ${p.cama||"—"}`:"Nueva valoración";
+ $("#v-prac").hidden=!demo;$("#guardar").disabled=!!demo;$("#guardar").textContent=demo?"Práctica: no se guarda":"Guardar valoración";
+ resumen();mostrar("val");
+}
+async function salirVal(){
+ if(practica){practica=false;return true}
+ const f=leerForm(),hay=f.cama||f.exp||f.s.length||Object.values(f.d).some(Boolean);
+ if(!hay){DB.borr=null;await guardarDB();return true}
+ const r=await confirmar("¿Salir sin guardar? Se conserva como «valoración sin terminar» en el censo.","Salir");
+ if(r)await guardaBorrador();return r;
+}
+$("#cancelar").onclick=async()=>{if(await salirVal()){limpiarForm();pintaCenso();mostrar("censo")}};
+$("#copiar").onclick=async e=>{const b=e.target;resumen();try{await navigator.clipboard.writeText($("#res").value);b.textContent="Copiado"}catch(x){$("#res").select();b.textContent="Texto seleccionado"}setTimeout(()=>b.textContent="Copiar resumen",2500)};
+function imprimir(txt,autor,ced){
+ $("#cuerpo").textContent=txt;$("#h-enf").textContent=autor||"";$("#h-ced").textContent=ced||"________";
+ try{window.print()}catch(x){toast("Este navegador no permitió imprimir")}
+}
+$("#imprimir").onclick=()=>{resumen();imprimir(texto(false),YO&&YO.nombre,YO&&YO.ced)};
+$("#guardar").onclick=async()=>{
+ if(practica)return;
+ const f=leerForm();
+ if(!f.cama&&!f.exp){toast("Escribe la cama o el expediente");$("#cama").focus();return}
+ if(!f.s.length&&!Object.values(f.d).some(Boolean)){toast("Captura al menos un signo vital o un signo/síntoma");return}
+ resumen();
+ const conVS=f.pc.some(x=>x.p==="Violencia sexual");
+ f.pc=f.pc.filter(x=>x.p!=="Violencia sexual");
+ const ahora=new Date().toISOString();
+ const v={id:uid(),fecha:ahora,turno:TURNO,autor:YO.nombre,ced:YO.ced,cod:YO.cod,...f,res:texto(true),alertas:alertas()};
+ let p=curPac?DB.pac.find(x=>x.id===curPac):null;
+ if(!p&&f.exp)p=activos().find(x=>x.exp===f.exp);
+ if(!p){p={id:uid(),creado:ahora,vals:[]};DB.pac.push(p)}
+ Object.assign(p,{cama:f.cama,exp:f.exp,ini:f.ini,area:f.area,edad:f.edad,uni:f.uni,act:ahora});p.vals.push(v);
+ const a=anios(),grupo=area==="UCIN"?"Neonato":isNaN(a)?"Sin edad":a<1?"Lactante":a<12?"Niño":a<18?"Adolescente":a<65?"Adulto":"Adulto mayor";
+ DB.met.push({id:v.id.slice(0,8),fecha:hoy(),turno:TURNO,enf:YO.cod,area,grupo,n_signos:marcados().length,n_vitales:Object.values(f.d).filter(Boolean).length,
+  sug:ultSug.map(nom),eleg:f.e.map(nom),acept:f.e.filter(k=>ultSug.includes(k)).length,cat:f.cat,n_cuid:cuidados().length,esc:escalas().map(x=>x.split(":")[0]),n_alertas:v.alertas.length,quem:f.pc.some(x=>x.p==="Quemado")||!!f.qc.scq,seg:Math.round((Date.now()-tInicio)/1000),udx:"",ucu:"",tie:"",mal:"",com:""});
+ DB.borr=null;
+ if(!(await guardarDB()))return;
+ if(conVS)toast("Guardado. Lo marcado en violencia sexual no se guardó en el dispositivo.");
+ const pid=p.id,mid=v.id.slice(0,8);limpiarForm();
+ encuesta(mid,()=>{pintaCenso();abrirPac(pid)});
+};
+// ---- encuesta del piloto
+all(".lik[data-n]").forEach(d=>d.innerHTML=[["1","Nada"],["2","Poco"],["3","Regular"],["4","Útil"],["5","Muy útil"]].map(([v,t])=>`<label><input type="radio" name="${d.dataset.n}" value="${v}">${v}<span>${t}</span></label>`).join(""));
+function encuesta(mid,luego){
+ const d=$("#dlg-enc");$("#f-enc").reset();d.returnValue="";
+ d.onclose=async()=>{
+  if(d.returnValue==="ok"&&DB){const m=DB.met.find(x=>x.id===mid),g=n=>{const r=$(`#f-enc [name=${n}]:checked`);return r?r.value:""};
+   if(m){Object.assign(m,{udx:g("udx"),ucu:g("ucu"),tie:g("tie"),mal:$("#en-mal").checked?"sí":"",com:$("#en-txt").value.trim()});await guardarDB();toast("Gracias, respuesta registrada")}}
+  luego();
+ };
+ d.showModal();
+}
+
+// ================== piloto y datos ==================
+function pintaDatos(){
+ const m=DB.met,r=m.filter(x=>x.udx),med=l=>{if(!l.length)return"—";const s=[...l].sort((a,b)=>a-b),h=s.length>>1;return s.length%2?s[h]:Math.round((s[h-1]+s[h])/2)};
+ const prom=k=>{const l=m.filter(x=>x[k]).map(x=>+x[k]);return l.length?(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1):"—"};
+ const mins=med(m.map(x=>x.seg)),malas=m.filter(x=>x.mal).length+DB.com.filter(c=>c.tipo.startsWith("Sugerencia")).length;
+ $("#d-stats").innerHTML=[[m.length,"valoraciones guardadas"],[activos().length,"pacientes en el censo"],[mins==="—"?"—":Math.round(mins/60*10)/10+" min","tiempo mediano de captura"],[`${r.length}`,"encuestas respondidas"],[prom("udx"),"utilidad de diagnósticos (1–5)"],[prom("ucu"),"utilidad de cuidados (1–5)"],[malas,"reportes de sugerencia incorrecta"],[DB.enf.length,"enfermeras(os) registrados"]].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+ $("#d-enf").innerHTML=DB.enf.length?`<p class="small">El código es el que aparece en los indicadores.</p>`+DB.enf.map(p=>`<p><b>${esc(p.cod)}</b> · ${esc(p.nombre)}${p.ced?" · "+esc(p.ced):""}</p>`).join(""):"<p>Nadie aún.</p>";
+ $("#d-ver").textContent=VERSION+" · Dispositivo "+CFG.disp;
+}
+$("#b-datos").onclick=async()=>{if(vista==="val"&&!(await salirVal()))return;pintaDatos();mostrar("datos")};
+const csv=(cab,filas)=>"﻿"+[cab,...filas].map(r=>r.map(v=>{v=Array.isArray(v)?v.join(" | "):String(v??"");return /[",\n;]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(",")).join("\r\n");
+$("#d-csv").onclick=()=>{
+ const cab=["id","fecha","turno","unidad","servicio","dispositivo","enfermera","area","grupo_edad","n_signos","n_signos_vitales","dx_sugeridos","dx_elegidos","n_sugeridos_aceptados","dx_catalogo","n_cuidados_sugeridos","escalas","n_alertas","protocolo_quemado","segundos_captura","utilidad_dx","utilidad_cuidados","tiempo_vs_habitual","sugerencia_incorrecta","comentario"];
+ descargar(`piloto-indicadores-${CFG.disp}-${hoy()}.csv`,csv(cab,DB.met.map(m=>[m.id,m.fecha,m.turno,CFG.unidad,CFG.servicio,CFG.disp,m.enf,m.area,m.grupo,m.n_signos,m.n_vitales,m.sug,m.eleg,m.acept,m.cat,m.n_cuid,m.esc,m.n_alertas,m.quem?"sí":"no",m.seg,m.udx,m.ucu,m.tie,m.mal,m.com])),"text/csv;charset=utf-8");
+};
+$("#d-csvc").onclick=()=>descargar(`piloto-comentarios-${CFG.disp}-${hoy()}.csv`,csv(["fecha","unidad","servicio","dispositivo","enfermera","tipo","comentario"],DB.com.map(c=>[c.fecha,CFG.unidad,CFG.servicio,CFG.disp,c.enf,c.tipo,c.txt])),"text/csv;charset=utf-8");
+$("#f-com").onsubmit=async e=>{e.preventDefault();DB.com.push({fecha:hoy(),enf:YO.cod,tipo:$("#cm-tipo").value,txt:$("#cm-txt").value.trim()});await guardarDB();e.target.reset();pintaDatos();toast("Comentario registrado. Se incluye en el CSV de comentarios.")};
+$("#d-resp").onclick=async()=>{await guardarDB();descargar(`respaldo-valoracion-${CFG.disp}-${hoy()}.json`,JSON.stringify({tipo:"respaldo-valoracion-enfermeria",cfg:CFG,db:leerLS(K_DB)}),"application/json")};
+$("#d-imp").onchange=async e=>{
+ const fl=e.target.files[0];e.target.value="";if(!fl)return;
+ try{const o=JSON.parse(await fl.text());if(o.tipo!=="respaldo-valoracion-enfermeria"||!o.cfg||!o.db)throw 0;
+  if(!(await confirmar(`¿Restaurar el respaldo de ${o.cfg.unidad} · ${o.cfg.servicio}? Reemplaza TODOS los datos actuales de este dispositivo. Después entra con la contraseña de ese respaldo.`,"Restaurar")))return;
+  ponerLS(K_CFG,o.cfg);ponerLS(K_DB,o.db);CFG=o.cfg;KEY=null;DB=null;YO=null;$("#l-uni").textContent=CFG.unidad+" · "+CFG.servicio;mostrar("lock");$("#l-err").textContent="Respaldo restaurado. Escribe su contraseña.";
+ }catch(x){toast("El archivo no es un respaldo válido")}
+};
+$("#f-pw").onsubmit=async e=>{
+ e.preventDefault();const er=$("#pw-err");
+ if($("#pw-n").value!==$("#pw-n2").value)return er.textContent="Las contraseñas nuevas no coinciden.";
+ try{await descifrar(leerLS(K_DB),await derivar($("#pw-a").value,ub64(CFG.salt),CFG.iter))}catch(x){return er.textContent="La contraseña actual no es correcta."}
+ const salt=crypto.getRandomValues(new Uint8Array(16));KEY=await derivar($("#pw-n").value,salt,CFG.iter);CFG.salt=b64(salt);
+ await guardarDB();ponerLS(K_CFG,CFG);e.target.reset();er.textContent="";toast("Contraseña cambiada. Avisa al personal.");
+};
+$("#f-del").onsubmit=async e=>{
+ e.preventDefault();if($("#del-txt").value.trim()!=="BORRAR")return toast("Escribe BORRAR para confirmar");
+ try{localStorage.removeItem(K_CFG);localStorage.removeItem(K_DB)}catch(x){}
+ KEY=null;DB=null;YO=null;CFG=null;$("#del-txt").value="";mostrar("setup");toast("Se borraron todos los datos del dispositivo");
+};
+const demos=[
+ {area:"UCIN",cama:"PRÁCTICA-1",d:{sg:"30",peso:"1350",fc:"170",fr:"68",spo2:"86",temp:"36.1",glu:"42"},edad:"3",uni:"días",s:["Quejido","Tiraje","Aleteo nasal","SpO₂ baja","Prematurez","Temperatura baja"],e:["Alteración del intercambio de gases","Temperatura neonatal disminuida"],x:{"Movimiento toracoabdominal":1,"Tiraje intercostal":1,"Retracción xifoidea":1,"Aleteo nasal":1,"Quejido espiratorio":2},pend:"Repetir temperatura y glucemia en 1 h."},
+ {area:"Pediatría",cama:"PRÁCTICA-2",d:{peso:"12",fc:"165",fr:"48",ta:"72/40",spo2:"94",temp:"38.6"},edad:"2",uni:"años",s:["Fiebre","Vómito","Diarrea","Mucosas secas","Diuresis escasa","Llenado capilar lento"],e:["Déficit de volumen de líquidos","Temperatura corporal elevada"],x:{Dolor:4},pend:"Balance de líquidos al cierre del turno."},
+ {area:"Hospitalización",cama:"PRÁCTICA-3",d:{peso:"70",fc:"112",fr:"26",ta:"105/60",spo2:"88",temp:"38.4",glu:"156"},edad:"72",uni:"años",s:["Disnea","SpO₂ baja","Secreciones abundantes","Confusión","Inmovilidad","Fiebre"],e:["Alteración del intercambio de gases","Limpieza deficiente de la vía aérea"],x:{Dolor:3,Ocular:3,Verbal:4,Motora:6,Braden:13},pend:"Cambio de posición cada 2 h."}];
+$("#d-demos").onclick=e=>{const i=e.target.dataset.demo;if(i!==undefined)abrirVal(null,null,JSON.parse(JSON.stringify(demos[+i])))};
+
+// ================== arranque ==================
+if(!(window.crypto&&crypto.subtle)){document.querySelector("main").innerHTML='<div class="center"><h1>No se puede abrir aquí</h1><p>Este navegador no permite el cifrado que protege los datos. Abre la app desde su dirección https o como archivo en Chrome, Edge, Safari o Firefox actualizados.</p></div>'}
+else{
+ clases();
+ CFG=leerLS(K_CFG);
+ if(CFG&&leerLS(K_DB)){$("#l-uni").textContent=CFG.unidad+" · "+CFG.servicio;mostrar("lock")}else mostrar("setup");
+ if(/^https?:$/.test(location.protocol)&&window.self===window.top){
+  const l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l);
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ }
+}
+addEventListener("beforeunload",e=>{if(vista==="val"&&!practica&&KEY){guardaBorrador()}});
+}
+</script>
+</body>
+</html>
