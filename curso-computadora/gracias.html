@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gracias por tu compra</title>
+<meta name="claude:search" content="Página de agradecimiento para quienes compraron el curso de computación en vivo por Zoom. Confirma la inscripción, explica los siguientes pasos, trae una lista para preparar la primera clase y una guía sencilla para instalar y entrar a Zoom. Tiene letra grande, alto contraste y opción de escuchar la página.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#f2f6fb);--sky:light-dark(#4fb3e8,#14476b);
+--soft:light-dark(#eaf6fd,#112338);--acc:#ff7a1a;--accInk:#10223a;--line:light-dark(#c9dbe8,#2a4560);--mut:light-dark(#3b5068,#c4d3e2);--ok:#2a9d6a;--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Atkinson Hyperlegible",Verdana,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Atkinson Hyperlegible",Arial,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:clamp(1.5rem,3.5vw,2.2rem)}h3{font-size:1.15rem;margin:0 0 .3em}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--accInk);padding:12px 16px;font-weight:700;z-index:9;border-radius:8px}
+.skip:focus{left:16px}
+button,.btn{font:inherit;font-weight:700;min-height:52px;padding:12px 24px;border-radius:12px;border:3px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn{background:var(--acc);color:var(--accInk);font-size:1.1rem}
+header{background:var(--bg);border-bottom:2px solid var(--line)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px max(5vw,16px)}
+.logo{font-family:Outfit,sans-serif;font-weight:700;font-size:1.25rem;margin-right:auto}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:44px;padding:6px 14px;background:var(--soft);color:var(--ink);border-color:var(--line);font-size:.95rem}
+.hero{background:var(--sky)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero .lead{font-size:1.2rem}
+@media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:260px}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;list-style:none;padding:0;margin:22px 0 0;counter-reset:s}
+.steps li{counter-increment:s;border-top:5px solid var(--acc);padding-top:14px}
+.steps li::before{content:"Paso " counter(s);display:block;font-weight:700;font-family:Outfit,sans-serif;font-size:1.1rem;margin-bottom:4px}
+.soft{background:var(--soft)}
+.check{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.check label{display:flex;gap:14px;align-items:flex-start;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:1.05rem}
+.check input{width:28px;height:28px;flex:none;accent-color:var(--ok);margin-top:2px}
+.check input:checked+span{text-decoration:line-through;color:var(--mut)}
+#prog{font-weight:700;margin-top:14px}
+.zoom{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.card{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:20px}
+.card ol{margin:0;padding-left:1.3em}.card li{margin-bottom:6px}
+.help{background:var(--ink);color:var(--bg)}
+.help .in{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.phone{font-family:Outfit,sans-serif;font-weight:700;font-size:clamp(2rem,6vw,3rem);line-height:1}
+.mut{font-size:.85rem;color:var(--mut)}
+.hc{--bg:#000;--ink:#fff;--sky:#000;--soft:#000;--line:#fff;--mut:#fff;--acc:#ffe600;--accInk:#000;color-scheme:dark}
+.hc .hero{border-bottom:3px solid #fff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header>
+ <div class="in">
+  <span class="logo">Computadora sin miedo</span>
+  <div class="tools" role="group" aria-label="Herramientas de lectura">
+   <button id="tMinus" type="button" aria-label="Hacer la letra más pequeña">A−</button>
+   <button id="tPlus" type="button" aria-label="Hacer la letra más grande">A+</button>
+   <button id="tHc" type="button" aria-pressed="false">Alto contraste</button>
+   <button id="tRead" type="button">Escuchar página</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+<section class="band hero" aria-labelledby="h1">
+ <div class="in">
+  <div>
+   <h1 id="h1">¡Gracias por tu compra! Ya tienes tu lugar en el curso</h1>
+   <p class="lead">Nos da mucho gusto que te animes a aprender. No te preocupes si nunca has usado una computadora: vamos a ir paso a paso, con paciencia, y aquí nadie se queda atrás.</p>
+   <p>Guarda esta página. Aquí tienes todo lo que necesitas para tu primera clase.</p>
+  </div>
+  <svg viewBox="0 0 300 300" role="img" aria-label="Dibujo de un sobre abierto con una tarjeta que tiene una palomita verde de confirmación">
+   <ellipse cx="150" cy="276" rx="120" ry="12" fill="#10223a" opacity=".18"/>
+   <rect x="40" y="110" width="220" height="150" rx="14" fill="#1d3557"/>
+   <rect x="70" y="40" width="160" height="170" rx="12" fill="#fff" stroke="#c9dbe8" stroke-width="3"/>
+   <circle cx="150" cy="105" r="36" fill="#2a9d6a"/>
+   <path d="M132 105l13 13 24-27" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <rect x="100" y="158" width="100" height="10" rx="5" fill="#c9dbe8"/><rect x="115" y="178" width="70" height="10" rx="5" fill="#c9dbe8"/>
+   <path d="M40 140l110 70 110-70v106c0 8-6 14-14 14H54c-8 0-14-6-14-14z" fill="#ff7a1a"/>
+   <path d="M40 260l90-66M260 260l-90-66" stroke="#e0640c" stroke-width="4"/>
+  </svg>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="hNext">
+ <div class="in">
+  <h2 id="hNext">Lo que sigue</h2>
+  <ol class="steps">
+   <li><p>En las próximas horas te mandamos por WhatsApp la <strong>confirmación de tu pago</strong> y las fechas de tus clases.</p></li>
+   <li><p>Antes de la primera clase <strong>te llamamos por WhatsApp</strong> para ayudarte a instalar Zoom y hacer una prueba juntos.</p></li>
+   <li><p>El día de cada clase te enviamos el <strong>enlace de Zoom</strong>. Solo tienes que tocarlo para entrar.</p></li>
+   <li><p>Tomas tu clase en vivo y <strong>preguntas todo lo que necesites</strong>. No hay preguntas tontas.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band soft" aria-labelledby="hPrep">
+ <div class="in">
+  <h2 id="hPrep">Prepárate para tu primera clase</h2>
+  <p>Marca cada punto cuando lo tengas listo.</p>
+  <ul class="check" id="check"></ul>
+  <p id="prog" aria-live="polite"></p>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="hZoom">
+ <div class="in">
+  <h2 id="hZoom">Cómo entrar a Zoom</h2>
+  <p>Si no lo logras solo, no pasa nada: en nuestra llamada de prueba lo hacemos juntos.</p>
+  <div class="zoom">
+   <div class="card">
+    <h3>Si tomas la clase en computadora</h3>
+    <ol>
+     <li>Abre el mensaje de WhatsApp donde te mandamos el enlace de Zoom.</li>
+     <li>Haz clic en el enlace. Se abrirá una página de Zoom.</li>
+     <li>La primera vez, haz clic en <strong>"Descargar Zoom"</strong> y luego abre el archivo descargado para instalarlo.</li>
+     <li>Escribe tu nombre y haz clic en <strong>"Entrar"</strong>.</li>
+     <li>Cuando pregunte por el audio, elige <strong>"Entrar al audio por computadora"</strong>.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Si un día la tomas en el celular</h3>
+    <ol>
+     <li>Abre la tienda de aplicaciones (Play Store o App Store).</li>
+     <li>Busca <strong>"Zoom Workplace"</strong> e instálala.</li>
+     <li>Toca el enlace que te mandamos por WhatsApp.</li>
+     <li>Escribe tu nombre y toca <strong>"Entrar"</strong>.</li>
+     <li>Permite el uso del micrófono y la cámara cuando te lo pida.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>Ya dentro de la clase</h3>
+    <ol>
+     <li>El botón del <strong>micrófono</strong> está abajo a la izquierda: tócalo para hablar o para callarte.</li>
+     <li>El botón de la <strong>cámara</strong> está a su lado.</li>
+     <li>Si no escuchas, sube el volumen de tu computadora.</li>
+     <li>Para preguntar, solo enciende tu micrófono y habla. ¡Para eso estamos!</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band help" aria-labelledby="hHelp">
+ <div class="in">
+  <div>
+   <h2 id="hHelp">¿Tienes alguna duda?</h2>
+   <p>Escríbenos por WhatsApp. Te respondemos con gusto.</p>
+  </div>
+  <div>
+   <p class="phone">312 174 3427</p>
+   <a class="btn" href="https://wa.me/523121743427?text=Hola%2C%20ya%20me%20inscrib%C3%AD%20al%20curso%20Computadora%20sin%20miedo%20y%20tengo%20una%20duda." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const items = [
+ "Una computadora con Windows o Mac encendida y conectada a la corriente.",
+ "Internet funcionando (puedes probar abriendo cualquier página).",
+ "Bocinas o audífonos para escuchar, y micrófono si quieres preguntar.",
+ "Una libreta y una pluma para tus apuntes.",
+ "Tus lentes, si los usas, y un lugar tranquilo con buena luz.",
+ "Llegar 10 minutos antes a la primera clase para probar tu audio."
+];
+const ul = document.getElementById("check"), prog = document.getElementById("prog");
+let saved = [];
+try{ saved = JSON.parse(localStorage.getItem("csm-check")||"[]") }catch(e){}
+ul.innerHTML = items.map((t,i)=>`<li><label for="c${i}"><input type="checkbox" id="c${i}"${saved.includes(i)?" checked":""}><span>${t}</span></label></li>`).join("");
+function upd(){
+ const on = items.map((_,i)=>i).filter(i=>document.getElementById("c"+i).checked);
+ prog.textContent = on.length===items.length ? "¡Todo listo para tu primera clase!" : `Llevas ${on.length} de ${items.length} listos.`;
+ try{ localStorage.setItem("csm-check",JSON.stringify(on)) }catch(e){}
+}
+ul.addEventListener("change",upd); upd();
+
+const root = document.documentElement;
+let size = 18;
+function setSize(s){ size=Math.max(16,Math.min(26,s)); root.style.setProperty("--fs",size+"px"); try{localStorage.setItem("csm-size",size)}catch(e){} }
+function setHc(on){ root.classList.toggle("hc",on); document.getElementById("tHc").setAttribute("aria-pressed",on); try{localStorage.setItem("csm-hc",on?"1":"0")}catch(e){} }
+try{ size = +localStorage.getItem("csm-size") || 18; if(localStorage.getItem("csm-hc")==="1") setHc(true) }catch(e){}
+setSize(size);
+document.getElementById("tPlus").onclick=()=>setSize(size+2);
+document.getElementById("tMinus").onclick=()=>setSize(size-2);
+document.getElementById("tHc").onclick=()=>setHc(!root.classList.contains("hc"));
+
+const rb = document.getElementById("tRead"), syn = window.speechSynthesis;
+if(!syn){ rb.hidden = true } else {
+ rb.onclick=()=>{
+  if(syn.speaking){ syn.cancel(); rb.textContent="Escuchar página"; return }
+  const text = [...document.querySelectorAll("main h1, main h2, main h3, main p, main li")].map(n=>n.textContent.trim()).filter(Boolean).join(". ");
+  const u = new SpeechSynthesisUtterance(text); u.lang="es-MX"; u.rate=.9;
+  u.onend=()=>{rb.textContent="Escuchar página"};
+  syn.speak(u); rb.textContent="Detener lectura";
+ };
+}
+}
+</script>
+</body>
+</html>
