@@ -68,6 +68,9 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 .lik{display:flex;gap:6px;flex-wrap:wrap}
 .lik label{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.8rem;color:var(--soft);padding:6px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;min-width:52px}
 .lik label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--ink)}
+#ia-prev,#ia-sis{white-space:pre-wrap;max-height:40vh;overflow:auto;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.ia-txt{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--soft);border-radius:8px;padding:12px;margin:8px 0;font-size:.95rem}
+code{font:13px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:20;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;max-width:92vw;text-align:center}
 #hoja{display:none}
 @media print{.top,main,.bar,#toast,dialog{display:none!important}#hoja{display:block;color:#000;padding:8px;font:12px/1.4 system-ui,sans-serif}body{background:#fff}#cuerpo{white-space:pre-wrap;font:11.5px/1.4 system-ui,sans-serif;border:1px solid #000;padding:10px;background:#fff}#hoja h2{margin:0 0 6px;font-size:15px}}
@@ -208,6 +211,13 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 <p><b>Interrupción del embarazo:</b> se presta a solicitud de la persona, bajo protesta de decir verdad de que el embarazo es producto de una violación, sin requerir denuncia ni autorización. A partir de los 12 años lo puede solicitar la propia persona; si es menor de 12, su madre, padre o tutor. Las instituciones públicas deben contar con médicos y enfermeras no objetores de conciencia o referir de inmediato (6.4.2.7 y 6.4.2.8).</p>
 <p><b>Privacidad:</b> lo que marques aquí se imprime en la hoja, pero <b>no se guarda</b> en este dispositivo. Registra en el expediente oficial.</p>
 </details>
+<div id="ia-box" hidden>
+<h2>Segunda opinión con IA (opcional)</h2>
+<p class="small">Envía al servidor de IA de la unidad solo datos clínicos <b>sin identificar</b>: área, edad, signos vitales, signos y síntomas, escalas, alertas y lo que sugirió la app. <b>No envía</b> cama, expediente, iniciales, nombres, pendientes ni el protocolo de violencia sexual. Antes de enviar verás exactamente qué sale.</p>
+<button type="button" class="sec" id="ia-pedir">Pedir segunda opinión a la IA</button>
+<p class="err" id="ia-perr" role="alert"></p>
+<div id="ia-res" aria-live="polite"></div>
+</div>
 <h2>Entrega de turno</h2>
 <textarea id="pend" rows="3" aria-label="Pendientes" placeholder="Pendientes para el siguiente turno"></textarea>
 <h2>Resumen para la hoja</h2>
@@ -224,7 +234,7 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 <h2>Reportar un problema o sugerencia</h2>
 <p class="small">Por ejemplo: una sugerencia clínicamente incorrecta, algo que no funciona o que tarda. No escribas datos que identifiquen a un paciente.</p>
 <form id="f-com">
-<label class="f w">Tipo<select id="cm-tipo"><option>Sugerencia clínica incorrecta o peligrosa</option><option>Falla de la aplicación</option><option>Idea de mejora</option><option>Otro</option></select></label>
+<label class="f w">Tipo<select id="cm-tipo"><option>Sugerencia clínica incorrecta o peligrosa</option><option>Sugerencia de la IA incorrecta o peligrosa</option><option>Falla de la aplicación</option><option>Idea de mejora</option><option>Otro</option></select></label>
 <textarea id="cm-txt" rows="3" required aria-label="Comentario"></textarea>
 <button type="submit">Enviar a la coordinación del piloto</button>
 </form>
@@ -241,10 +251,28 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 <details class="card"><summary><b>Borrar todos los datos de este dispositivo</b></summary>
 <p>Se eliminan pacientes, indicadores, comentarios y la configuración. Descarga antes los indicadores y el respaldo. Escribe <b>BORRAR</b> para confirmar.</p>
 <form id="f-del"><input id="del-txt" autocomplete="off" aria-label="Confirmación"><button type="submit" class="danger">Borrar todo</button></form></details>
+<h2>Asistente de IA (opcional)</h2>
+<p class="small">Viene apagado. Si la coordinación lo activa, cada valoración tiene el botón «Pedir segunda opinión a la IA», que envía datos clínicos <b>sin identificar</b> a un servidor <b>FreeLLMAPI</b> de la unidad, solo cuando la enfermera lo pide y confirma lo que sale. Lee la guía del piloto antes de activarlo.</p>
+<p id="ia-est"></p>
+<details class="card"><summary><b>Configurar el asistente de IA</b></summary>
+<form id="f-ia">
+<label class="f w">Dirección del servidor FreeLLMAPI<input id="ia-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://ia.mihospital.mx"></label>
+<label class="f w">Clave unificada (panel de FreeLLMAPI, página Keys; empieza con freellmapi-)<input id="ia-key" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="f w">Modelo («auto» deja que FreeLLMAPI elija)<input id="ia-mod" list="ia-mods" autocomplete="off" spellcheck="false" placeholder="auto"></label>
+<datalist id="ia-mods"><option value="auto"><option value="auto:smart"><option value="auto:reliable"><option value="auto:fast"></datalist>
+<p class="small">Para que el servidor acepte esta app, en FreeLLMAPI pon <code id="ia-orig"></code> en la variable <code>DASHBOARD_ORIGINS</code>.</p>
+<div class="acts"><button type="button" class="sec" id="ia-test">Probar conexión</button></div>
+<p class="small" id="ia-tres" role="status"></p>
+<div class="warn" style="margin-top:10px">
+<label class="opt"><input type="checkbox" id="ia-on"><span><b>Activar el asistente en este dispositivo.</b> Confirmo que la jefatura de enfermería y el área jurídica o de transparencia lo autorizaron. Entiendo que FreeLLMAPI reenvía lo que recibe a servicios gratuitos de terceros (por ejemplo, Google o Groq), que pueden guardarlo o usarlo para entrenar sus modelos, y que las respuestas de la IA no están validadas.</span></label>
+</div>
+<p class="err" id="ia-err" role="alert"></p>
+<button type="submit">Guardar</button>
+</form></details>
 <h2>Acerca de esta herramienta</h2>
 <details class="card"><summary>Cómo funciona</summary><p>Según la edad elige el área: neonatos hasta 28 días, pediatría hasta 17 años y adultos después. Compara los datos capturados con reglas por área, sugiere diagnósticos de enfermería con los datos que los apoyan y propone cuidados para que el profesional los valide. Cada valoración guardada queda en el historial del paciente con fecha, turno y autor; la anterior nunca se sobrescribe.</p></details>
 <details class="card"><summary>Fuentes</summary><p>Neonatos: Programa de Reanimación Neonatal, 9.ª edición. Rangos pediátricos y presión arterial sistólica mínima: guías PALS 2020. Glucosa capilar: umbral operativo de 47 mg/dL en neonatos y de 70 mg/dL (baja) y 180 mg/dL (alta) en niños y adultos hospitalizados (ADA, Standards of Care); ajústalo al protocolo de tu unidad. Quemados: IMSS, Ruta de Atención Clínica de la persona con lesiones por quemaduras (2026). Violencia sexual: NOM-046-SSA2-2005 y su modificación de 2016. Diagnósticos, resultados e intervenciones: redacción propia con referencia a NANDA-I 2024-2026, NOC y NIC, pendiente de cotejo completo.</p></details>
-<details class="card"><summary>Privacidad y límites</summary><p>Herramienta de apoyo a la decisión en fase piloto; no sustituye el juicio clínico ni el expediente clínico (NOM-004-SSA3-2012). No envía datos a internet: todo se guarda cifrado (AES-256) solo en este dispositivo y navegador. Si se borra el historial del navegador o se pierde la contraseña, los datos se pierden; descarga respaldos. La seguridad depende de que la contraseña sea fuerte y no se comparta fuera del personal autorizado. Las reglas aún no han sido validadas formalmente en pacientes: el piloto sirve justamente para eso, por lo que cualquier sugerencia dudosa debe reportarse.</p></details>
+<details class="card"><summary>Privacidad y límites</summary><p>Herramienta de apoyo a la decisión en fase piloto; no sustituye el juicio clínico ni el expediente clínico (NOM-004-SSA3-2012). No envía datos a internet, salvo el asistente de IA opcional: viene apagado y, si la coordinación lo activa, solo envía datos clínicos sin identificar cuando la enfermera lo pide y confirma. Todo se guarda cifrado (AES-256) solo en este dispositivo y navegador. Si se borra el historial del navegador o se pierde la contraseña, los datos se pierden; descarga respaldos. La seguridad depende de que la contraseña sea fuerte y no se comparta fuera del personal autorizado. Las reglas aún no han sido validadas formalmente en pacientes: el piloto sirve justamente para eso, por lo que cualquier sugerencia dudosa debe reportarse.</p></details>
 <p class="small" id="d-ver"></p>
 </section>
 </main>
@@ -262,6 +290,7 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 <p class="small">Encuesta del piloto (30 segundos). Tus respuestas mejoran la herramienta.</p>
 <fieldset><legend>¿Qué tan útiles fueron los diagnósticos sugeridos?</legend><div class="lik" data-n="udx"></div></fieldset>
 <fieldset><legend>¿Qué tan útiles fueron los cuidados sugeridos?</legend><div class="lik" data-n="ucu"></div></fieldset>
+<fieldset id="en-ia" hidden><legend>¿Qué tan útil fue la segunda opinión de la IA?</legend><div class="lik" data-n="uia"></div></fieldset>
 <fieldset><legend>Comparado con tu forma habitual de registrar, tardaste…</legend><div class="lik"><label><input type="radio" name="tie" value="menos">Menos</label><label><input type="radio" name="tie" value="igual">Igual</label><label><input type="radio" name="tie" value="más">Más</label></div></fieldset>
 <label class="opt"><input type="checkbox" id="en-mal"><span>Alguna sugerencia me pareció incorrecta o peligrosa</span></label>
 <label class="f w">Comentario (sin datos del paciente)<textarea id="en-txt" rows="2"></textarea></label>
@@ -269,6 +298,14 @@ legend{font-weight:700;font-size:.95rem;padding:0 4px}
 </form></dialog>
 
 <dialog id="dlg-conf"><form method="dialog"><p id="cf-txt"></p><div class="acts"><button value="si" id="cf-si">Sí</button><button value="no" class="sec">Cancelar</button></div></form></dialog>
+
+<dialog id="dlg-ia"><form method="dialog">
+<h2 style="margin-top:0">¿Enviar estos datos a la IA?</h2>
+<p class="small">Esto es exactamente lo que sale de este dispositivo hacia <b id="ia-dest"></b>, junto con las instrucciones fijas para la IA. FreeLLMAPI lo reenvía a un servicio gratuito de terceros.</p>
+<pre id="ia-prev"></pre>
+<details><summary class="small">Ver las instrucciones fijas para la IA</summary><pre id="ia-sis"></pre></details>
+<div class="acts"><button value="si">Enviar</button><button value="no" class="sec">Cancelar</button></div>
+</form></dialog>
 
 <div id="toast" role="status" hidden></div>
 <script>
@@ -359,7 +396,7 @@ const dxP=[
 ["Riesgo de shock",["Quemadura","Llenado capilar lento","Diuresis escasa","Letargo"],"Perfusión y volumen circulante adecuados",["Reanimación hídrica según indicación médica","Diuresis horaria en meta","Vigilar FC, llenado capilar y estado de alerta"],["Quemadura","Llenado capilar lento"]]];
 
 // ================== utilidades ==================
-const VERSION="Piloto 1.0 · diciembre 2026";
+const VERSION="Piloto 1.1 · diciembre 2026";
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,3800)};
@@ -432,6 +469,7 @@ $("#f-lock").onsubmit=async e=>{
 };
 async function bloquear(motivo){
  if(!KEY)return;
+ const di=$("#dlg-ia");if(di.open)di.close();
  if(vista==="val")await guardaBorrador();
  await cola;KEY=null;DB=null;YO=null;limpiarForm();
  $("#l-uni").textContent=CFG.unidad+" · "+CFG.servicio;mostrar("lock");
@@ -488,7 +526,7 @@ let pacAct=null;
 function abrirPac(id){
  const p=DB.pac.find(x=>x.id===id);if(!p)return;pacAct=p;$("#f-pedit").hidden=true;
  $("#p-cab").innerHTML=`<h1>Cama ${esc(p.cama||"—")} ${p.ini?"· "+esc(p.ini):""}</h1><p class="meta">Expediente ${esc(p.exp||"—")} · ${esc(p.area)} · ${esc(p.edad||"")} ${esc(p.edad?p.uni:"")} · En el censo desde ${fmt(p.creado)}</p>`;
- $("#p-hist").innerHTML=p.vals.slice().reverse().map((v,i)=>`<details class="card"${i?"":" open"}><summary><b>${fmt(v.fecha)}</b> · ${esc(v.turno)} · ${esc(v.autor)}</summary><div class="badges">${(v.alertas||[]).map(a=>`<span class="badge">${esc(a)}</span>`).join("")}</div><pre>${esc(v.res)}</pre><button class="sec" data-imp="${v.id}">Imprimir esta hoja</button></details>`).join("")||"<p>Sin valoraciones.</p>";
+ $("#p-hist").innerHTML=p.vals.slice().reverse().map((v,i)=>`<details class="card"${i?"":" open"}><summary><b>${fmt(v.fecha)}</b> · ${esc(v.turno)} · ${esc(v.autor)}</summary><div class="badges">${(v.alertas||[]).map(a=>`<span class="badge">${esc(a)}</span>`).join("")}</div><pre>${esc(v.res)}</pre>${v.ia?`<details><summary>Segunda opinión de IA consultada (no validada) · ${esc(v.ia.modelo)}</summary><pre>${esc(v.ia.txt)}</pre></details>`:""}<button class="sec" data-imp="${v.id}">Imprimir esta hoja</button></details>`).join("")||"<p>Sin valoraciones.</p>";
  mostrar("pac");
 }
 $("#p-volver").onclick=()=>{pintaCenso();mostrar("censo")};
@@ -510,7 +548,7 @@ const val=k=>numDe($("#f-"+k));
 const sist=()=>{const m=$("#f-ta").value.match(/(\d{2,3})\s*\/\s*\d{2,3}/)||$("#f-ta").value.match(/^\s*(\d{2,3})\s*$/);return m?+m[1]:NaN};
 const nom=l=>(N[l]||{n:l}).n;
 const domTxt=l=>{const x=N[l];return x?`Dominio ${x.d} · Clase ${x.c} · Código ${x.k}`:"Sin equivalente directo en NANDA 2024-2026: revisar con el equipo"};
-let area="UCIN",elegidos=new Set(),quitadas=new Set(),celeg=new Set(),ultSug=[],curPac=null,practica=false,tInicio=Date.now(),escArea="";
+let area="UCIN",elegidos=new Set(),quitadas=new Set(),celeg=new Set(),ultSug=[],curPac=null,practica=false,tInicio=Date.now(),escArea="",iaRes=null,iaTok=0;
 const listaDx=()=>area==="UCIN"?dxN:area==="Pediatría"?dxP:dxA;
 const listaG=()=>{if(area==="UCIN")return grupos;if(area==="Pediatría")return pedG;const g={...adulto};if(area==="UCIA")g["Terapia intensiva"]=["Con ventilación mecánica"];return g};
 function anios(){const v=parseFloat($("#edad").value.replace(",","."));return v/({días:365,meses:12,años:1})[$("#unidad").value]}
@@ -684,6 +722,7 @@ function texto(sinVS){
  const c=cuidados();if(c.length)t.push("","Cuidados sugeridos (validados por quien firma):",...c.map(x=>"- "+x));
  const e=escalas();if(e.length)t.push("","Escalas: "+e.join(" · "));
  const q=liquidos();if(q)t.push("","Líquidos (Parkland): "+q.txt.join(" "));
+ if(iaRes)t.push("","Apoyo de IA: se consultó un asistente de IA (FreeLLMAPI). Sus sugerencias no están validadas; lo registrado en esta hoja es decisión de quien firma.");
  const pr={};all(".pc:checked").forEach(x=>{if(sinVS&&x.dataset.p==="Violencia sexual")return;(pr[x.dataset.p]=pr[x.dataset.p]||[]).push(x.value)});
  for(const p in pr)t.push("","Protocolo "+p+": "+pr[p].join("; "));
  if($("#pend").value)t.push("","Pendientes para el siguiente turno: "+$("#pend").value);
@@ -697,6 +736,7 @@ function resumen(){
  const c=cuidados();
  $("#cuid").innerHTML=c.length?c.map(x=>`<p>• ${esc(x)}</p>`).join(""):"<p>Captura datos o marca signos para ver cuidados.</p>";
  $("#res").value=texto(false);
+ iaVieja();
  if(vista==="val"&&!practica)programaBorrador();
 }
 // ---- área y edad
@@ -735,13 +775,14 @@ function leerForm(){
  const d={};all(".d").forEach(e=>d[e.id.slice(2)]=e.value);
  return{cama:$("#cama").value.trim(),exp:$("#exp").value.trim(),ini:$("#ini").value.trim().toUpperCase(),edad:$("#edad").value.trim(),uni:$("#unidad").value,area,d,
   s:all(".s:checked").map(x=>x.value),e:[...elegidos],q:[...quitadas],x:valEsc(),cat:[...celeg].map(i=>flat[i].n),
-  pc:all(".pc:checked").map(x=>({p:x.dataset.p,v:x.value})),qc:{kg:$("#qkg").value,scq:$("#qscq").value,h:$("#qh").value,tipo:$("#qtipo").value,gr:$("#qgr").value,r:all(".qr:checked").map(x=>x.dataset.r)},pend:$("#pend").value};
+  pc:all(".pc:checked").map(x=>({p:x.dataset.p,v:x.value})),qc:{kg:$("#qkg").value,scq:$("#qscq").value,h:$("#qh").value,tipo:$("#qtipo").value,gr:$("#qgr").value,r:all(".qr:checked").map(x=>x.dataset.r)},pend:$("#pend").value,ia:iaRes};
 }
 function limpiarForm(){
  ["#cama","#exp","#ini","#edad","#pend","#qkg","#qscq","#qh","#cbus"].forEach(s=>$(s).value="");$("#unidad").value="años";
  all(".d").forEach(e=>e.value="");all(".s,.pc,.qr").forEach(x=>x.checked=false);all("select.x").forEach(x=>x.value="");
  elegidos.clear();quitadas.clear();celeg.clear();all("#v-val details").forEach(d=>d.open=false);$("#v-prev").innerHTML="";
  $("#qtipo").value="t";clearTimeout(tBorr);
+ iaRes=null;iaTok++;$("#ia-res").innerHTML="";$("#ia-perr").textContent="";
 }
 function cargarForm(f){
  limpiarForm();aplicarArea(f.area||"UCIN");
@@ -755,6 +796,7 @@ function cargarForm(f){
  if(f.qc){$("#qkg").value=f.qc.kg||"";$("#qscq").value=f.qc.scq||"";$("#qh").value=f.qc.h||"";$("#qtipo").value=f.qc.tipo||"t";$("#qgr").value=f.qc.gr||"a";all(".qr").forEach(x=>x.checked=(f.qc.r||[]).includes(x.dataset.r))}
  if(f.qc&&f.qc.scq)$("#pq").open=true;
  pintaCat();calcQ();
+ iaRes=f.ia||null;pintaIA();
 }
 // ---- borrador automático (cifrado)
 let tBorr;
@@ -782,6 +824,7 @@ function abrirVal(pacId,borrador,demo){
   }else aplicarArea("UCIN");
  }
  $("#v-tit").textContent=demo?"Caso de práctica":p?`Valoración · Cama ${p.cama||"—"}`:"Nueva valoración";
+ $("#ia-box").hidden=!iaActivo();
  $("#v-prac").hidden=!demo;$("#guardar").disabled=!!demo;$("#guardar").textContent=demo?"Práctica: no se guarda":"Guardar valoración";
  resumen();mostrar("val");
 }
@@ -815,39 +858,146 @@ $("#guardar").onclick=async()=>{
  Object.assign(p,{cama:f.cama,exp:f.exp,ini:f.ini,area:f.area,edad:f.edad,uni:f.uni,act:ahora});p.vals.push(v);
  const a=anios(),grupo=area==="UCIN"?"Neonato":isNaN(a)?"Sin edad":a<1?"Lactante":a<12?"Niño":a<18?"Adolescente":a<65?"Adulto":"Adulto mayor";
  DB.met.push({id:v.id.slice(0,8),fecha:hoy(),turno:TURNO,enf:YO.cod,area,grupo,n_signos:marcados().length,n_vitales:Object.values(f.d).filter(Boolean).length,
-  sug:ultSug.map(nom),eleg:f.e.map(nom),acept:f.e.filter(k=>ultSug.includes(k)).length,cat:f.cat,n_cuid:cuidados().length,esc:escalas().map(x=>x.split(":")[0]),n_alertas:v.alertas.length,quem:f.pc.some(x=>x.p==="Quemado")||!!f.qc.scq,seg:Math.round((Date.now()-tInicio)/1000),udx:"",ucu:"",tie:"",mal:"",com:""});
+  sug:ultSug.map(nom),eleg:f.e.map(nom),acept:f.e.filter(k=>ultSug.includes(k)).length,cat:f.cat,n_cuid:cuidados().length,esc:escalas().map(x=>x.split(":")[0]),n_alertas:v.alertas.length,quem:f.pc.some(x=>x.p==="Quemado")||!!f.qc.scq,seg:Math.round((Date.now()-tInicio)/1000),ia:f.ia?"sí":"no",udx:"",ucu:"",uia:"",tie:"",mal:"",com:""});
  DB.borr=null;
  if(!(await guardarDB()))return;
  if(conVS)toast("Guardado. Lo marcado en violencia sexual no se guardó en el dispositivo.");
  const pid=p.id,mid=v.id.slice(0,8);limpiarForm();
- encuesta(mid,()=>{pintaCenso();abrirPac(pid)});
+ encuesta(mid,()=>{pintaCenso();abrirPac(pid)},!!f.ia);
 };
 // ---- encuesta del piloto
 all(".lik[data-n]").forEach(d=>d.innerHTML=[["1","Nada"],["2","Poco"],["3","Regular"],["4","Útil"],["5","Muy útil"]].map(([v,t])=>`<label><input type="radio" name="${d.dataset.n}" value="${v}">${v}<span>${t}</span></label>`).join(""));
-function encuesta(mid,luego){
- const d=$("#dlg-enc");$("#f-enc").reset();d.returnValue="";
+function encuesta(mid,luego,conIA){
+ const d=$("#dlg-enc");$("#f-enc").reset();d.returnValue="";$("#en-ia").hidden=!conIA;
  d.onclose=async()=>{
   if(d.returnValue==="ok"&&DB){const m=DB.met.find(x=>x.id===mid),g=n=>{const r=$(`#f-enc [name=${n}]:checked`);return r?r.value:""};
-   if(m){Object.assign(m,{udx:g("udx"),ucu:g("ucu"),tie:g("tie"),mal:$("#en-mal").checked?"sí":"",com:$("#en-txt").value.trim()});await guardarDB();toast("Gracias, respuesta registrada")}}
+   if(m){Object.assign(m,{udx:g("udx"),ucu:g("ucu"),uia:conIA?g("uia"):"",tie:g("tie"),mal:$("#en-mal").checked?"sí":"",com:$("#en-txt").value.trim()});await guardarDB();toast("Gracias, respuesta registrada")}}
   luego();
  };
  d.showModal();
 }
+
+// ================== asistente de IA opcional (FreeLLMAPI) ==================
+// Viene apagado. Solo se conecta si la coordinación lo activa y, en cada valoración, la enfermera lo pide y confirma lo que sale.
+// Nunca envía cama, expediente, iniciales, nombres, fechas, pendientes (texto libre) ni el protocolo de violencia sexual.
+const SIS_IA=`Eres un asistente de apoyo para profesionales de enfermería en un hospital de México. Recibes datos clínicos sin identificar de una valoración de enfermería y lo que ya sugirió una app basada en reglas. Da una segunda opinión breve para que la enfermera la verifique con su juicio clínico.
+Responde en español de México, en viñetas, en máximo 250 palabras y con estas tres secciones:
+1. Datos de alarma o que conviene revalorar, incluidos posibles errores de captura.
+2. Diagnósticos de enfermería NANDA-I que podrían faltar o que los datos no sostienen, con los datos que los apoyan.
+3. Intervenciones de enfermería (NIC) prioritarias para los diagnósticos elegidos.
+Reglas: usa solo los datos recibidos y no inventes otros; si faltan datos, dilo. No indiques dosis de medicamentos, diagnósticos médicos ni tratamientos que requieran indicación médica: en esos casos escribe «comentar con el médico». Si algún dato pone en riesgo la vida, menciónalo primero.`;
+function iaCfg(){return(DB&&DB.ia)||{}}
+function iaActivo(){const c=iaCfg();return!!(c.on&&c.url&&c.key)}
+function urlIA(s){
+ if(location.protocol==="file:")throw new Error("Abre la app desde su dirección https para usar el asistente: abierta como archivo, el navegador no la deja conectarse al servidor.");
+ let u=null;try{u=new URL(String(s||"").trim())}catch(e){}
+ if(!u||!/^https?:$/.test(u.protocol)||u.username||u.password)throw new Error("Escribe la dirección completa del servidor, por ejemplo https://ia.mihospital.mx o http://localhost:3001.");
+ const local=/^(localhost|127(\.\d{1,3}){3}|\[::1\])$/i.test(u.hostname);
+ if(u.protocol==="http:"&&location.protocol==="https:"&&!local)throw new Error("Esta app se abrió con https, así que el servidor también debe usar https (o estar en este mismo equipo como localhost).");
+ const p=u.pathname.replace(/\/+$/,"");
+ return u.origin+(/\/v1$/.test(p)?p:p+"/v1");
+}
+async function llamarIA(c,mensajes,max){
+ const url=urlIA(c.url)+"/chat/completions";
+ if(!c.key)throw new Error("Falta la clave unificada de FreeLLMAPI.");
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000),lento="El servidor tardó más de 60 segundos en responder. Intenta de nuevo más tarde.";
+ try{
+  let r,j=null;
+  try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+c.key},body:JSON.stringify({model:c.model||"auto",messages:mensajes,temperature:0.2,max_tokens:max}),signal:ctl.signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})}
+  catch(e){throw new Error(e.name==="AbortError"?lento:`No se pudo conectar con el servidor. Revisa que haya red, que la dirección sea correcta, que el servidor esté encendido y que su variable DASHBOARD_ORIGINS incluya ${location.origin}.`)}
+  try{j=await r.json()}catch(e){if(e.name==="AbortError")throw new Error(lento)}
+  if(!r.ok){
+   const m=j&&j.error?String(j.error.message||j.error):"";
+   throw new Error(r.status===401||r.status===403?"El servidor rechazó la clave unificada. Revísala en el panel de FreeLLMAPI.":r.status===429?"Por ahora se alcanzaron los límites gratuitos de los servicios de IA. Intenta más tarde.":r.status===503?"FreeLLMAPI no tiene ahora ningún modelo disponible. Revisa las claves en su panel o intenta más tarde.":`El servidor respondió con el error ${r.status}${m?": "+m.slice(0,200):""}.`);
+  }
+  const txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(typeof txt!=="string"||!txt.trim())throw new Error("El servidor respondió, pero sin texto. Revisa que la dirección sea la de FreeLLMAPI o intenta de nuevo.");
+  return{txt,modelo:String(j.model||c.model||"auto")};
+ }finally{clearTimeout(t)}
+}
+function limpiaIA(s){return s.replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/\*\*|__/g,"").replace(/^#{1,6}\s*/gm,"").replace(/^(\s*)[*-]\s+/gm,"$1• ").trim()}
+// Lo único que sale del dispositivo: números y opciones de listas fijas, sin texto libre.
+function datosIA(){
+ const t=["Área: "+({UCIN:"Neonato (UCIN)",Pediatría:"Pediatría",UCIA:"Adulto en terapia intensiva (UCIA)",Hospitalización:"Adulto en hospitalización"}[area]||area)],a=anios();
+ if(!isNaN(a)&&a>=0)t.push("Edad: "+(a>=90?"90 años o más":numDe($("#edad"))+" "+$("#unidad").value));
+ const sv=[];
+ campos.forEach(([k])=>{const e=$("#f-"+k);if(!e||e.parentElement.hidden||!e.value.trim())return;
+  if(k==="ta"){const m=e.value.match(/(\d{2,3})\s*\/\s*(\d{2,3})/),s=sist();if(m)sv.push(`${e.dataset.n}: ${m[1]}/${m[2]}`);else if(isFinite(s))sv.push("TA sistólica (mmHg): "+s);return}
+  const x=numDe(e);if(isFinite(x))sv.push(`${e.dataset.n}: ${x}`)});
+ if(sv.length)t.push("Signos vitales: "+sv.join(" · "));
+ const al=[...alertas(),...errCaptura()];if(al.length)t.push("Alertas de la app: "+al.join("; "));
+ t.push("Signos y síntomas: "+(marcados().join(", ")||"ninguno marcado"));
+ const e=escalas();if(e.length)t.push("Escalas: "+e.join(" · "));
+ t.push("Diagnósticos que sugirió la app: "+(ultSug.map(nom).join("; ")||"ninguno"));
+ t.push("Diagnósticos que eligió la enfermera: "+([...[...elegidos].map(nom),...[...celeg].map(i=>flat[i].n)].join("; ")||"ninguno"));
+ const c=cuidados();if(c.length)t.push("Cuidados que sugirió la app:",...c.map(x=>"- "+x));
+ const q=all('.pc[data-p="Quemado"]:checked').map(x=>x.value);if(q.length)t.push("Protocolo de quemado, realizado: "+q.join("; "));
+ const l=liquidos();if(l)t.push("Líquidos (Parkland): "+l.txt.join(" "));
+ return t.join("\n");
+}
+function iaVieja(){const v=$("#ia-vieja");if(v)v.hidden=!iaRes||datosIA()===iaRes.env}
+function pintaIA(){
+ const b=$("#ia-res");if(!iaRes){b.innerHTML="";return}
+ b.innerHTML=`<p class="warn" style="margin-top:10px"><b>Respuesta de IA no validada.</b> Puede ser incorrecta o incompleta: verifícala con tu juicio clínico. Su texto no pasa a la hoja (solo se anota que se consultó). Si algo te parece incorrecto o peligroso, márcalo en la encuesta al guardar.</p><p class="small">${esc(fmt(iaRes.t))} · Modelo: ${esc(iaRes.modelo)}</p><div class="ia-txt"></div><p class="prev" id="ia-vieja" hidden>Cambiaste datos después de consultar. Si necesitas la segunda opinión con los datos nuevos, vuelve a pedirla.</p><div class="acts"><button type="button" class="sec" id="ia-copiar">Copiar respuesta</button></div>`;
+ b.querySelector(".ia-txt").textContent=iaRes.txt;iaVieja();
+}
+$("#ia-res").onclick=async e=>{if(e.target.id!=="ia-copiar"||!iaRes)return;try{await navigator.clipboard.writeText(iaRes.txt);toast("Respuesta copiada")}catch(x){toast("Este navegador no permitió copiar")}};
+$("#ia-pedir").onclick=async()=>{
+ const c=iaCfg(),er=$("#ia-perr");er.textContent="";
+ if(!iaActivo())return er.textContent="El asistente de IA no está activo en este dispositivo.";
+ let dest;try{dest=new URL(urlIA(c.url)).host}catch(x){return er.textContent=x.message}
+ resumen();const env=datosIA();
+ $("#ia-dest").textContent=dest;$("#ia-prev").textContent=env;$("#ia-sis").textContent=SIS_IA;
+ const d=$("#dlg-ia"),tok=iaTok;d.returnValue="";
+ if(!(await new Promise(r=>{d.onclose=()=>r(d.returnValue==="si");d.showModal()})))return;
+ if(tok!==iaTok||!KEY||vista!=="val")return;
+ const b=$("#ia-pedir");b.disabled=true;b.textContent="Consultando… (hasta 60 s)";
+ try{
+  const r=await llamarIA(c,[{role:"system",content:SIS_IA},{role:"user",content:"Datos de la valoración (sin identificar):\n"+env}],1200);
+  if(tok!==iaTok||vista!=="val")return;
+  const txt=limpiaIA(r.txt);if(!txt)throw new Error("La IA respondió sin contenido útil. Intenta de nuevo.");
+  iaRes={t:new Date().toISOString(),modelo:r.modelo,txt,env};pintaIA();resumen();
+ }catch(x){if(tok===iaTok)er.textContent=x.message}
+ finally{b.disabled=false;b.textContent="Pedir segunda opinión a la IA"}
+};
+// ---- configuración (en «Piloto y datos»); la clave queda cifrada junto con los demás datos
+function pintaIAcfg(){
+ const c=iaCfg();
+ $("#ia-url").value=c.url||"";$("#ia-key").value=c.key||"";$("#ia-mod").value=c.model||"";$("#ia-on").checked=!!c.on;
+ $("#ia-orig").textContent=location.origin==="null"?"(abre la app desde su dirección https)":location.origin;
+ $("#ia-err").textContent="";$("#ia-tres").textContent="";
+ $("#ia-est").innerHTML=iaActivo()?`<b>Estado: activo.</b> Servidor ${esc(c.url)} · modelo ${esc(c.model||"auto")}${c.act?` · configurado por ${esc(c.act.enf)} el ${esc(fmt(c.act.fecha))}`:""}`:"<b>Estado: apagado.</b> La app no se conecta a ningún servidor.";
+}
+$("#ia-test").onclick=async()=>{
+ const o=$("#ia-tres"),b=$("#ia-test");o.className="small";o.textContent="Probando… (hasta 60 s)";b.disabled=true;
+ try{const r=await llamarIA({url:$("#ia-url").value,key:$("#ia-key").value.trim(),model:$("#ia-mod").value.trim()||"auto"},[{role:"user",content:"Responde únicamente con la palabra OK."}],300);o.textContent=`Conexión correcta. Respondió el modelo ${r.modelo}. Esta prueba no envía datos de pacientes.`}
+ catch(x){o.className="err";o.textContent="No funcionó: "+x.message}
+ finally{b.disabled=false}
+};
+$("#f-ia").onsubmit=async e=>{
+ e.preventDefault();const er=$("#ia-err"),on=$("#ia-on").checked,url=$("#ia-url").value.trim(),key=$("#ia-key").value.trim(),model=$("#ia-mod").value.trim()||"auto";
+ if(on){try{urlIA(url)}catch(x){return er.textContent=x.message}if(!key)return er.textContent="Escribe la clave unificada de FreeLLMAPI."}
+ DB.ia={on,url,key,model,act:on?{fecha:new Date().toISOString(),enf:YO.cod}:null};
+ if(!(await guardarDB()))return;
+ pintaDatos();toast(on?"Asistente de IA activado en este dispositivo":"Asistente de IA apagado");
+};
 
 // ================== piloto y datos ==================
 function pintaDatos(){
  const m=DB.met,r=m.filter(x=>x.udx),med=l=>{if(!l.length)return"—";const s=[...l].sort((a,b)=>a-b),h=s.length>>1;return s.length%2?s[h]:Math.round((s[h-1]+s[h])/2)};
  const prom=k=>{const l=m.filter(x=>x[k]).map(x=>+x[k]);return l.length?(l.reduce((a,b)=>a+b,0)/l.length).toFixed(1):"—"};
  const mins=med(m.map(x=>x.seg)),malas=m.filter(x=>x.mal).length+DB.com.filter(c=>c.tipo.startsWith("Sugerencia")).length;
- $("#d-stats").innerHTML=[[m.length,"valoraciones guardadas"],[activos().length,"pacientes en el censo"],[mins==="—"?"—":Math.round(mins/60*10)/10+" min","tiempo mediano de captura"],[`${r.length}`,"encuestas respondidas"],[prom("udx"),"utilidad de diagnósticos (1–5)"],[prom("ucu"),"utilidad de cuidados (1–5)"],[malas,"reportes de sugerencia incorrecta"],[DB.enf.length,"enfermeras(os) registrados"]].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+ $("#d-stats").innerHTML=[[m.length,"valoraciones guardadas"],[activos().length,"pacientes en el censo"],[mins==="—"?"—":Math.round(mins/60*10)/10+" min","tiempo mediano de captura"],[`${r.length}`,"encuestas respondidas"],[prom("udx"),"utilidad de diagnósticos (1–5)"],[prom("ucu"),"utilidad de cuidados (1–5)"],[malas,"reportes de sugerencia incorrecta"],[DB.enf.length,"enfermeras(os) registrados"],
+  ...(iaActivo()||m.some(x=>x.ia==="sí")?[[m.filter(x=>x.ia==="sí").length,"valoraciones con segunda opinión de IA"],[prom("uia"),"utilidad de la IA (1–5)"]]:[])].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join("");
  $("#d-enf").innerHTML=DB.enf.length?`<p class="small">El código es el que aparece en los indicadores.</p>`+DB.enf.map(p=>`<p><b>${esc(p.cod)}</b> · ${esc(p.nombre)}${p.ced?" · "+esc(p.ced):""}</p>`).join(""):"<p>Nadie aún.</p>";
  $("#d-ver").textContent=VERSION+" · Dispositivo "+CFG.disp;
+ pintaIAcfg();
 }
 $("#b-datos").onclick=async()=>{if(vista==="val"&&!(await salirVal()))return;pintaDatos();mostrar("datos")};
 const csv=(cab,filas)=>"﻿"+[cab,...filas].map(r=>r.map(v=>{v=Array.isArray(v)?v.join(" | "):String(v??"");return /[",\n;]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(",")).join("\r\n");
 $("#d-csv").onclick=()=>{
- const cab=["id","fecha","turno","unidad","servicio","dispositivo","enfermera","area","grupo_edad","n_signos","n_signos_vitales","dx_sugeridos","dx_elegidos","n_sugeridos_aceptados","dx_catalogo","n_cuidados_sugeridos","escalas","n_alertas","protocolo_quemado","segundos_captura","utilidad_dx","utilidad_cuidados","tiempo_vs_habitual","sugerencia_incorrecta","comentario"];
- descargar(`piloto-indicadores-${CFG.disp}-${hoy()}.csv`,csv(cab,DB.met.map(m=>[m.id,m.fecha,m.turno,CFG.unidad,CFG.servicio,CFG.disp,m.enf,m.area,m.grupo,m.n_signos,m.n_vitales,m.sug,m.eleg,m.acept,m.cat,m.n_cuid,m.esc,m.n_alertas,m.quem?"sí":"no",m.seg,m.udx,m.ucu,m.tie,m.mal,m.com])),"text/csv;charset=utf-8");
+ const cab=["id","fecha","turno","unidad","servicio","dispositivo","enfermera","area","grupo_edad","n_signos","n_signos_vitales","dx_sugeridos","dx_elegidos","n_sugeridos_aceptados","dx_catalogo","n_cuidados_sugeridos","escalas","n_alertas","protocolo_quemado","segundos_captura","utilidad_dx","utilidad_cuidados","tiempo_vs_habitual","sugerencia_incorrecta","comentario","ia_consultada","utilidad_ia"];
+ descargar(`piloto-indicadores-${CFG.disp}-${hoy()}.csv`,csv(cab,DB.met.map(m=>[m.id,m.fecha,m.turno,CFG.unidad,CFG.servicio,CFG.disp,m.enf,m.area,m.grupo,m.n_signos,m.n_vitales,m.sug,m.eleg,m.acept,m.cat,m.n_cuid,m.esc,m.n_alertas,m.quem?"sí":"no",m.seg,m.udx,m.ucu,m.tie,m.mal,m.com,m.ia||"no",m.uia||""])),"text/csv;charset=utf-8");
 };
 $("#d-csvc").onclick=()=>descargar(`piloto-comentarios-${CFG.disp}-${hoy()}.csv`,csv(["fecha","unidad","servicio","dispositivo","enfermera","tipo","comentario"],DB.com.map(c=>[c.fecha,CFG.unidad,CFG.servicio,CFG.disp,c.enf,c.tipo,c.txt])),"text/csv;charset=utf-8");
 $("#f-com").onsubmit=async e=>{e.preventDefault();DB.com.push({fecha:hoy(),enf:YO.cod,tipo:$("#cm-tipo").value,txt:$("#cm-txt").value.trim()});await guardarDB();e.target.reset();pintaDatos();toast("Comentario registrado. Se incluye en el CSV de comentarios.")};
