@@ -45,6 +45,7 @@ Importante: los datos se quedan en el navegador y la dirección donde se abrió.
 **Riesgos que deben autorizar jefatura y jurídico.** FreeLLMAPI es un programa de código abierto que reparte las peticiones entre las versiones gratuitas de varios servicios de IA (Google, Groq y otros). Esos servicios **reciben los datos y pueden guardarlos o usarlos para entrenar sus modelos**, y sus límites gratuitos cambian sin aviso. Aunque no se envíen identificadores, es información de salud. Revisen los términos de cada proveedor que activen en FreeLLMAPI y, si es posible, usen solo los que no entrenan con los datos.
 
 ### Instalar FreeLLMAPI para la unidad (área de sistemas)
+Para una máquina en la nube con Ubuntu hay un script y una guía paso a paso en `servidor-ia/` (`instalar.sh` y `LEEME.md`). Resumen:
 1. En un equipo de la unidad que esté siempre encendido, instala FreeLLMAPI con Docker siguiendo su guía: https://github.com/tashfeenahmed/freellmapi
 2. En su archivo `.env` agrega el origen desde el que se abre la app, para que el servidor la acepte:
    ```
