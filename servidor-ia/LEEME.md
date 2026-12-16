@@ -38,6 +38,21 @@ Si hay varias IPs o rangos, sepáralos con espacios dentro de las comillas. Si l
 
 Para comprobarlo, abre `https://ia.tuhospital.mx` desde la red del hospital: debe decir «No disponible» y el candado del navegador debe aparecer sin advertencias.
 
+### Atajo en Google Cloud
+`google-cloud.sh` hace todo lo anterior desde **Cloud Shell**: la terminal que se abre en el navegador con el icono «>_» de console.cloud.google.com, con el proyecto ya elegido.
+
+Crea una red propia con su firewall (80 abierto, 443 solo para el hospital, SSH solo por IAP de Google), una IP fija y una máquina `e2-small` con Ubuntu 24.04 en Querétaro (`northamerica-south1`). La máquina instala FreeLLMAPI sola al arrancar. Antes, revisa el costo en la calculadora de Google Cloud.
+
+1. En Cloud Shell, descarga el script y ejecútalo:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/GGG12I/valoracion-enfermeria-piloto/main/servidor-ia/google-cloud.sh
+   NOMBRE=ia.tuhospital.mx IPS_PERMITIDAS="IP.PUBLICA.DEL.HOSPITAL" bash google-cloud.sh
+   ```
+2. La primera vez reserva la IP fija y te la muestra. Pide a sistemas el registro **A** `ia.tuhospital.mx → esa IP`.
+3. Cuando el subdominio ya apunte a la IP, ejecuta otra vez el mismo comando: ahora crea la máquina. La instalación tarda unos 5 a 10 minutos; el script te dice cómo ver el avance y cómo abrir el panel.
+
+Si cambia la IP del hospital, vuelve a ejecutarlo con la nueva: se actualiza el firewall. También hay que volver a ejecutar `instalar.sh` en la máquina con la nueva `IPS_PERMITIDAS`.
+
 ## Opción B: solo red interna
 
 ### Lo que hay que pedir a sistemas
